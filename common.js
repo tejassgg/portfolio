@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    initIntroCurtain();
     initThemeToggle();
     initCustomCursor();
     initAccordion();
@@ -409,4 +410,30 @@ function initProjectPreviewModal() {
             window.closeProjectPreview();
         }
     });
+}
+
+/* ==========================================================================
+   Page Intro Curtain (Automatic Vertical Staggered Lift)
+   ========================================================================== */
+function initIntroCurtain() {
+    const curtains = document.querySelectorAll('.intro-curtain');
+    if (!curtains.length) return;
+
+    let isLifting = false;
+
+    const triggerLift = () => {
+        if (isLifting) return;
+        isLifting = true;
+        curtains.forEach(curtain => curtain.classList.add('curtain-lifting'));
+
+        setTimeout(() => {
+            curtains.forEach(curtain => curtain.classList.add('curtain-done'));
+        }, 1150);
+    };
+
+    // Automatically lift after brief intro animation (~1.25s)
+    setTimeout(triggerLift, 1250);
+
+    // Allow clicking anywhere on the curtain to lift early
+    curtains.forEach(curtain => curtain.addEventListener('click', triggerLift));
 }

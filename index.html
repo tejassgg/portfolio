@@ -24,7 +24,7 @@
         rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="./styles.css?v=1.0.8">
+    <link rel="stylesheet" href="./styles.css?v=1.1.2">
     <style>
         /* Inline overrides to bypass aggressive browser caching of styles.css */
         .project-card-links,
@@ -32,14 +32,17 @@
         .project-card-tags-row {
             display: none !important;
         }
+
         .project-card-modern:hover .project-card-glass-panel {
             padding: 10px 16px !important;
             gap: 0 !important;
         }
+
         .bento-compact:hover .project-card-glass-panel {
             padding: 9px 14px !important;
             gap: 0 !important;
         }
+
         .project-card-link-icon,
         .project-card-links a,
         .project-card-links button {
@@ -95,6 +98,27 @@
 </head>
 
 <body>
+    <!-- Page Intro Curtain -->
+    <div id="intro-curtain" class="intro-curtain" aria-hidden="true">
+        <div class="curtain-columns">
+            <div class="curtain-col" style="--col-index: 0;"></div>
+            <div class="curtain-col" style="--col-index: 1;"></div>
+            <div class="curtain-col" style="--col-index: 2;"></div>
+            <div class="curtain-col" style="--col-index: 3;"></div>
+            <div class="curtain-col" style="--col-index: 4;"></div>
+        </div>
+        <div class="curtain-content">
+            <h1 class="curtain-title">
+                <span class="curtain-word">Tejas</span>
+                <span class="curtain-word"><em>Gumgaonkar</em></span>
+            </h1>
+            <p class="curtain-subtitle">Software Engineer &amp; Applications Developer</p>
+            <div class="curtain-progress-track">
+                <div class="curtain-progress-fill" id="curtain-progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Cursor -->
     <div class="cursor-dot" id="cursor-dot"></div>
     <div class="cursor-ring" id="cursor-ring"></div>
@@ -130,12 +154,12 @@
                 <h1 class="profile-name">Tejas Gumgaonkar</h1>
                 <p class="profile-title">IT Applications Developer II</p>
                 <p class="profile-subtitle">&amp; Software Engineer</p>
-                <p class="profile-desc">Based in Washington, DC. Building high-performance, scalable web systems.
+                <p class="profile-desc">Based in Mumbai, India. Building high-performance, scalable web systems.
                 </p>
 
                 <div class="profile-socials">
-                    <a href="https://www.linkedin.com/in/tejas-gumgaonkar-56559714a" target="_blank"
-                        class="social-btn"><i class='bx bxl-linkedin'></i></a>
+                    <a href="https://www.linkedin.com/in/tejas-gumgaonkar" target="_blank" class="social-btn"><i
+                            class='bx bxl-linkedin'></i></a>
                     <a href="https://github.com/tejassgg" target="_blank" class="social-btn"><img
                             src="https://img.icons8.com/?size=100&id=62856&format=png&color=000000" alt="GitHub"></a>
                     <a href="https://www.instagram.com/tejassgg/" target="_blank" class="social-btn"><i
@@ -160,8 +184,9 @@
                     <span class="hero-greeting">Hi, I'm Tejas.</span>
                     <h2 class="hero-headline">Building <em>fluid</em> interfaces &amp; <em>scalable</em> backends.</h2>
                     <p class="hero-lead">I am a Software Engineer and IT Applications Developer II with 3+ years of
-                        experience crafting enterprise government platforms, high-performance database integrations, and
-                        elegant user interfaces.</p>
+                        experience building and maintaining secure, database-driven web applications across C#/.NET
+                        Core, Node.js, and React/TypeScript—specializing in SQL Server performance tuning, DevSecOps
+                        security assessments (VAPT), workflow automation, and observability dashboards.</p>
                 </div>
 
                 <div class="stats-grid">
@@ -184,26 +209,71 @@
             <section id="Education" class="section edu-section reveal">
                 <h3 class="section-title">Education</h3>
                 <div class="edu-grid">
+                    <!-- MS in CS -->
                     <div class="edu-card">
-                        <div class="edu-header">
-                            <span class="edu-year">2023 - 2025</span>
-                            <h4 class="edu-degree">MS in Computer Science</h4>
-                            <p class="edu-inst">California State University, Fresno</p>
-                        </div>
-                        <div class="edu-meta">
-                            <span class="edu-gpa">GPA 3.51/4.0</span>
+                        <div class="edu-card-top">
                             <img src="./img/csu logo.png" alt="CSU Fresno" class="edu-logo">
+                            <div class="edu-badges">
+                                <span class="edu-year-pill"><i class='bx bx-calendar'></i>Aug 2023 – Dec 2025</span>
+                                <span class="edu-gpa-pill">GPA 3.56 / 4.0</span>
+                            </div>
+                        </div>
+
+                        <div class="edu-body">
+                            <span class="edu-level">Master of Science</span>
+                            <h4 class="edu-degree">Computer Science</h4>
+                            <p class="edu-inst">
+                                <i class='bx bxs-school'></i>
+                                <span>California State University, Fresno</span>
+                            </p>
+                        </div>
+
+                        <div class="edu-coursework-wrap">
+                            <span class="edu-coursework-label">Coursework</span>
+                            <div class="edu-coursework">
+                                <span class="edu-course-chip">Advanced Database Systems</span>
+                                <span class="edu-course-chip">Reinforcement Learning</span>
+                                <span class="edu-course-chip">Advanced Computer Security</span>
+                                <span class="edu-course-chip">Combinatorial Algorithms</span>
+                                <span class="edu-course-chip">Computer Architecture</span>
+                                <span class="edu-course-chip">User Interaction (HCI)</span>
+                                <span class="edu-course-chip">Computer Graphics</span>
+                                <span class="edu-course-chip">Programming Language Principles</span>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- BE in CSE -->
                     <div class="edu-card">
-                        <div class="edu-header">
-                            <span class="edu-year">2017 - 2021</span>
-                            <h4 class="edu-degree">BE in Computer Science &amp; Engg</h4>
-                            <p class="edu-inst">GH Raisoni College of Engineering, India</p>
-                        </div>
-                        <div class="edu-meta">
-                            <span class="edu-gpa">CGPA 8.87/10</span>
+                        <div class="edu-card-top">
                             <img src="./img/ghrce logo.png" alt="GHRCE" class="edu-logo">
+                            <div class="edu-badges">
+                                <span class="edu-year-pill"><i class='bx bx-calendar'></i>Jul 2017 – Jul 2021</span>
+                                <span class="edu-gpa-pill">CGPA 8.87 / 10</span>
+                            </div>
+                        </div>
+
+                        <div class="edu-body">
+                            <span class="edu-level">Bachelor of Engineering</span>
+                            <h4 class="edu-degree">Computer Science &amp; Engineering</h4>
+                            <p class="edu-inst">
+                                <i class='bx bxs-school'></i>
+                                <span>GH Raisoni College of Engineering, India</span>
+                            </p>
+                        </div>
+
+                        <div class="edu-coursework-wrap">
+                            <span class="edu-coursework-label">Coursework</span>
+                            <div class="edu-coursework">
+                                <span class="edu-course-chip">Data Structures &amp; Algorithms</span>
+                                <span class="edu-course-chip">Operating Systems</span>
+                                <span class="edu-course-chip">Computer Networks</span>
+                                <span class="edu-course-chip">Software Engineering</span>
+                                <span class="edu-course-chip">AI &amp; Machine Learning</span>
+                                <span class="edu-course-chip">Cloud Computing</span>
+                                <span class="edu-course-chip">Parallel &amp; Distributed Computing</span>
+                                <span class="edu-course-chip">Blockchain Technology</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -229,16 +299,16 @@
                         <div class="accordion-content">
                             <div class="accordion-content-inner">
                                 <ul class="exp-bullets">
-                                    <li>Develop and maintain complex enterprise-level government applications utilizing
+                                    <li>Develop and maintain complex enterprise applications for government utilizing
                                         C#, .NET Core, Blazor and SSMS.</li>
-                                    <li>Reduced application load time by 93% (from 8s to 0.5s) by implementing
-                                        server-side pagination in SQL Stored Procedures and utilizing Blazor QuickGrid
-                                        for efficient data rendering.</li>
-                                    <li>Design scalable data integrations leveraging Laserfiche for document OCR to
-                                        streamline document management workflow.</li>
-                                    <li>Monitor database activity and troubleshoot performance bottlenecks utilizing
-                                        DPA, implementing observability dashboards, logging, and alerting to ensure high
-                                        availability for critical platforms.</li>
+                                    <li>Reduced app load time by 93% (from 8s to 0.5s) by implementing server-side
+                                        pagination in SQL Stored Procedures &amp; Blazor QuickGrid.</li>
+                                    <li>Automated workflow notifications and reply triggers using Microsoft Power
+                                        Automate, integrating alerts directly into Microsoft Teams.</li>
+                                    <li>Developed PowerShell scripts to automate recurring application asynchronous
+                                        workflows, reducing manual operational overhead.</li>
+                                    <li>Monitor database performance &amp; troubleshoot bottlenecks using DPA,
+                                        implemented observability dashboards for high-availability apps.</li>
                                 </ul>
                                 <div class="exp-tags">
                                     <span class="tech-chip"><img
@@ -251,7 +321,8 @@
                                             src="https://e7.pngegg.com/pngimages/244/430/png-clipart-microsoft-sql-server-sql-server-management-studio-database-server-microsoft-angle-text.png"
                                             alt="SSMS">SSMS</span>
                                     <span class="tech-chip">Blazor</span>
-                                    <span class="tech-chip">Laserfiche</span>
+                                    <span class="tech-chip">Power Automate</span>
+                                    <span class="tech-chip">PowerShell</span>
                                     <span class="tech-chip">DPA</span>
                                 </div>
                             </div>
@@ -329,33 +400,30 @@
                                 <span class="exp-company">Persistent Systems Limited</span>
                             </div>
                             <div class="header-side">
-                                <span class="exp-date">July 2021 - Aug 2023</span>
+                                <span class="exp-date">Jul 2021 - Aug 2023</span>
                                 <i class="bx bx-chevron-down accordion-icon"></i>
                             </div>
                         </div>
                         <div class="accordion-content">
                             <div class="accordion-content-inner">
                                 <ul class="exp-bullets">
-                                    <li>Designed, maintained efficient &amp; reusable code following Object Oriented
-                                        Programming principles and MVC design patterns for API development supporting
-                                        health critical insurance operations using C#, ASP.NET, .NET Core, and Web APIs.
-                                    </li>
-                                    <li>Optimized 25+ SQL stored procedures using MS SQL Server, Entity Framework and
-                                        ADO.NET with data modeling techniques for enhanced efficiency.</li>
-                                    <li>Improved critical API response time by 2.8s through performance optimization,
-                                        MVC &amp; event driven architecture implementation.</li>
-                                    <li>Led comprehensive security assessment (VAPT), resolving 50+ vulnerabilities in
-                                        production systems ensuring compliance.</li>
-                                    <li>Developed and consumed RESTful Web APIs with JSON and XML data processing
-                                        capabilities.</li>
-                                    <li>Orchestrated deployment across 4 environments using CI/CD pipelines and DevOps
-                                        following Agile/Scrum methodologies.</li>
-                                    <li>Implemented comprehensive testing strategies including unit testing and
-                                        automated API testing using industry best practices.</li>
-                                    <li>Successfully managed 22+ change requests independently, demonstrating full-stack
-                                        development capabilities.</li>
-                                    <li>Participated in code reviews and contributed to team engineering standards in
-                                        distributed team environment.</li>
+                                    <li>Designed reusable, scalable code using OOPs and MVC patterns for critical health
+                                        insurance systems, modernizing legacy applications with C#, .NET, and RESTful
+                                        Web APIs with JSON, XML, WCF &amp; token-based authentication.</li>
+                                    <li>Optimized 25+ SQL stored procedures using Entity Framework and ADO.NET with data
+                                        modeling for enhanced efficiency.</li>
+                                    <li>Improved critical API response time by 2.8s through performance optimization and
+                                        event-driven architecture implementation.</li>
+                                    <li>Led comprehensive application security assessment (VAPT), resolving 50+
+                                        vulnerabilities in production systems ensuring compliance.</li>
+                                    <li>Mentored 6 interns on code comprehension and review practices, training them in
+                                        ASP.NET MVC, C#, and jQuery fundamentals.</li>
+                                    <li>Managed 22+ change requests delivering updates on schedule &amp; enhancing
+                                        full-stack development functionality.</li>
+                                    <li>Enforced secure coding standards &amp; version control practices across the SDLC
+                                        using Azure DevOps and TFS for cross-team collaboration.</li>
+                                    <li>Orchestrated deployment across 4 environments using IIS, Azure App
+                                        Services/Functions &amp; DevOps, following Agile/Scrum.</li>
                                 </ul>
                                 <div class="exp-tags">
                                     <span class="tech-chip"><img
@@ -368,13 +436,11 @@
                                             src="https://img.icons8.com/?size=100&id=PXTY4q2Sq2lG&format=png&color=000000"
                                             alt="JavaScript">JavaScript</span>
                                     <span class="tech-chip"><img
-                                            src="https://img.icons8.com/?size=100&id=TuXN3JNUBGOT&format=png&color=000000"
-                                            alt="Windows Services">Windows Services</span>
-                                    <span class="tech-chip"><img
                                             src="https://img.icons8.com/?size=100&id=vR6XrZzQr1CN&format=png&color=000000"
                                             alt="SQL">SQL</span>
-                                    <span class="tech-chip">WebAPI</span>
+                                    <span class="tech-chip">WebAPI &amp; WCF</span>
                                     <span class="tech-chip">Entity Framework</span>
+                                    <span class="tech-chip">Azure DevOps &amp; IIS</span>
                                 </div>
                             </div>
                         </div>
@@ -427,27 +493,48 @@
                 <h3 class="section-title">Core Skills</h3>
                 <div class="skills-wrapper">
 
+                    <!-- Group 1: Programming Languages -->
                     <div class="skills-group">
                         <h4 class="skills-group-title">Programming Languages</h4>
                         <div class="skills-grid-modern">
 
+                            <!-- C# -->
+                            <div class="skill-card" title="Enterprise &amp; Web Development">
+                                <img src="https://img.icons8.com/?size=100&id=Fycm8TUhWmFU&format=png&color=000000"
+                                    alt="C#" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">C#</span>
+                                    <span class="skill-desc">Enterprise &amp; Web Development</span>
+                                </div>
+                            </div>
+
                             <!-- C++ -->
-                            <div class="skill-card" title="Data Structure &amp; Algorithms">
+                            <div class="skill-card" title="Data Structures &amp; Algorithms">
                                 <img src="https://img.icons8.com/?size=100&id=TpULddJc4gTh&format=png&color=000000"
                                     alt="C++" class="skill-logo">
                                 <div class="skill-info">
                                     <span class="skill-name">C++</span>
-                                    <span class="skill-desc">Data Structure &amp; Algorithms</span>
+                                    <span class="skill-desc">Data Structures &amp; Algorithms</span>
                                 </div>
                             </div>
 
-                            <!-- C# -->
-                            <div class="skill-card" title="Web Development">
-                                <img src="https://img.icons8.com/?size=100&id=Fycm8TUhWmFU&format=png&color=000000"
-                                    alt="C Sharp" class="skill-logo">
+                            <!-- TypeScript -->
+                            <div class="skill-card" title="Type-Safe Full-Stack Apps">
+                                <img src="https://img.icons8.com/?size=100&id=uJM6fQYqDaZK&format=png&color=000000"
+                                    alt="TypeScript" class="skill-logo">
                                 <div class="skill-info">
-                                    <span class="skill-name">C#</span>
-                                    <span class="skill-desc">Web Development</span>
+                                    <span class="skill-name">TypeScript</span>
+                                    <span class="skill-desc">Type-Safe Full-Stack Apps</span>
+                                </div>
+                            </div>
+
+                            <!-- JavaScript -->
+                            <div class="skill-card" title="Full-Stack Web Development">
+                                <img src="https://img.icons8.com/?size=100&id=PXTY4q2Sq2lG&format=png&color=000000"
+                                    alt="JavaScript" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">JavaScript</span>
+                                    <span class="skill-desc">Full-Stack Web Development</span>
                                 </div>
                             </div>
 
@@ -461,176 +548,257 @@
                                 </div>
                             </div>
 
-                            <!-- HTML -->
-                            <div class="skill-card" title="Web Development">
-                                <img src="https://img.icons8.com/?size=100&id=v8RpPQUwv0N8&format=png&color=000000"
-                                    alt="HTML" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">HTML</span>
-                                    <span class="skill-desc">Web Development</span>
-                                </div>
-                            </div>
-
-                            <!-- CSS -->
-                            <div class="skill-card" title="Web Designing">
-                                <img src="https://img.icons8.com/?size=100&id=7gdY5qNXaKC0&format=png&color=000000"
-                                    alt="CSS" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">CSS</span>
-                                    <span class="skill-desc">Web Designing</span>
-                                </div>
-                            </div>
-
-                            <!-- JavaScript -->
-                            <div class="skill-card" title="Web Development">
-                                <img src="https://img.icons8.com/?size=100&id=PXTY4q2Sq2lG&format=png&color=000000"
-                                    alt="JavaScript" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">JavaScript</span>
-                                    <span class="skill-desc">Web Development</span>
-                                </div>
-                            </div>
-
-                            <!-- Java -->
-                            <div class="skill-card" title="Desktop &amp; Android App Development">
-                                <img src="https://img.icons8.com/?size=100&id=Pd2x9GWu9ovX&format=png&color=000000"
-                                    alt="Java" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">Java</span>
-                                    <span class="skill-desc">Desktop &amp; Android App Development</span>
-                                </div>
-                            </div>
-
-                            <!-- PHP -->
-                            <div class="skill-card" title="Dynamic Websites">
-                                <img src="https://img.icons8.com/?size=100&id=anECpXcEIboQ&format=png&color=000000"
-                                    alt="PHP" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">PHP</span>
-                                    <span class="skill-desc">Dynamic Websites</span>
-                                </div>
-                            </div>
-
                             <!-- SQL -->
-                            <div class="skill-card" title="Database Management &amp; Queries">
+                            <div class="skill-card" title="Database Management &amp; T-SQL">
                                 <img src="https://img.icons8.com/?size=100&id=laYYF3dV0Iew&format=png&color=000000"
                                     alt="SQL" class="skill-logo">
                                 <div class="skill-info">
                                     <span class="skill-name">SQL</span>
-                                    <span class="skill-desc">Database Management &amp; Queries</span>
+                                    <span class="skill-desc">Database Queries &amp; T-SQL</span>
+                                </div>
+                            </div>
+
+                            <!-- PowerShell -->
+                            <div class="skill-card" title="Workflow &amp; Task Automation">
+                                <img src="https://img.icons8.com/?size=100&id=50305&format=png&color=000000"
+                                    alt="PowerShell" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">PowerShell</span>
+                                    <span class="skill-desc">Scripting &amp; Task Automation</span>
+                                </div>
+                            </div>
+
+                            <!-- HTML5 -->
+                            <div class="skill-card" title="Semantic Web Architecture">
+                                <img src="https://img.icons8.com/?size=100&id=v8RpPQUwv0N8&format=png&color=000000"
+                                    alt="HTML5" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">HTML5</span>
+                                    <span class="skill-desc">Semantic Web Architecture</span>
+                                </div>
+                            </div>
+
+                            <!-- CSS3 -->
+                            <div class="skill-card" title="Responsive UI Styling">
+                                <img src="https://img.icons8.com/?size=100&id=7gdY5qNXaKC0&format=png&color=000000"
+                                    alt="CSS3" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">CSS3</span>
+                                    <span class="skill-desc">Responsive Web Designing</span>
                                 </div>
                             </div>
 
                         </div>
                     </div>
 
+                    <!-- Group 2: Frameworks -->
                     <div class="skills-group">
                         <h4 class="skills-group-title">Frameworks</h4>
                         <div class="skills-grid-modern">
 
-                            <!-- .NET -->
-                            <div class="skill-card" title="Web Development">
-                                <img src="https://img.icons8.com/?size=100&id=1BC75jFEBED6&format=png&color=000000"
-                                    alt=".NET" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">.NET</span>
-                                    <span class="skill-desc">Web Development</span>
-                                </div>
-                            </div>
-
-                            <!-- Node JS -->
-                            <div class="skill-card" title="Backend Development">
-                                <img src="https://img.icons8.com/?size=100&id=hsPbhkOH4FMe&format=png&color=000000"
-                                    alt="Node JS" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">Node JS</span>
-                                    <span class="skill-desc">Backend Development</span>
-                                </div>
-                            </div>
-
-                            <!-- React JS -->
-                            <div class="skill-card" title="Component Based Arch">
-                                <img src="https://img.icons8.com/?size=100&id=NfbyHexzVEDk&format=png&color=000000"
-                                    alt="React JS" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">React JS</span>
-                                    <span class="skill-desc">Component Based Arch</span>
-                                </div>
-                            </div>
-
-                            <!-- Express JS -->
-                            <div class="skill-card" title="API Development">
-                                <img src="https://img.icons8.com/?size=100&id=kg46nzoJrmTR&format=png&color=000000"
-                                    alt="Express JS" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">Express JS</span>
-                                    <span class="skill-desc">API Development</span>
-                                </div>
-                            </div>
-
-                            <!-- Next JS -->
-                            <div class="skill-card" title="SSR Applications">
-                                <img src="https://img.icons8.com/?size=100&id=MWiBjkuHeMVq&format=png&color=000000"
-                                    alt="Next JS" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">Next JS</span>
-                                    <span class="skill-desc">SSR Applications</span>
-                                </div>
-                            </div>
-
                             <!-- .NET Core -->
-                            <div class="skill-card" title="Cross-platform Application">
+                            <div class="skill-card" title="Cross-platform Enterprise APIs">
                                 <img src="https://img.icons8.com/?size=100&id=1BC75jFEBED6&format=png&color=000000"
                                     alt=".NET Core" class="skill-logo">
                                 <div class="skill-info">
                                     <span class="skill-name">.NET Core</span>
-                                    <span class="skill-desc">Cross-platform Application</span>
+                                    <span class="skill-desc">Cross-Platform Applications</span>
                                 </div>
                             </div>
 
-                            <!-- Material UI -->
-                            <div class="skill-card" title="Design UI">
-                                <img src="https://img.icons8.com/color/96/material-ui.png" alt="Material UI"
-                                    class="skill-logo">
+                            <!-- ASP.NET MVC -->
+                            <div class="skill-card" title="Enterprise Web &amp; RESTful APIs">
+                                <img src="https://img.icons8.com/?size=100&id=1BC75jFEBED6&format=png&color=000000"
+                                    alt="ASP.NET MVC" class="skill-logo">
                                 <div class="skill-info">
-                                    <span class="skill-name">Material UI</span>
-                                    <span class="skill-desc">Design UI</span>
+                                    <span class="skill-name">ASP.NET MVC</span>
+                                    <span class="skill-desc">Enterprise Web &amp; REST APIs</span>
                                 </div>
                             </div>
 
-                            <!-- Angular JS -->
-                            <div class="skill-card" title="Web Development">
+                            <!-- Blazor -->
+                            <div class="skill-card" title="Interactive Web UI &amp; QuickGrid">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/blazor/blazor-original.svg"
+                                    alt="Blazor" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Blazor</span>
+                                    <span class="skill-desc">Interactive Web UI &amp; QuickGrid</span>
+                                </div>
+                            </div>
+
+                            <!-- Node.js -->
+                            <div class="skill-card" title="Backend &amp; Microservices">
+                                <img src="https://img.icons8.com/?size=100&id=hsPbhkOH4FMe&format=png&color=000000"
+                                    alt="Node.js" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Node.js</span>
+                                    <span class="skill-desc">Backend &amp; Microservices</span>
+                                </div>
+                            </div>
+
+                            <!-- Next.js -->
+                            <div class="skill-card" title="SSR &amp; Full-Stack Apps">
+                                <img src="https://img.icons8.com/?size=100&id=MWiBjkuHeMVq&format=png&color=000000"
+                                    alt="Next.js" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Next.js</span>
+                                    <span class="skill-desc">SSR &amp; Full-Stack Apps</span>
+                                </div>
+                            </div>
+
+                            <!-- React.js -->
+                            <div class="skill-card" title="Component-Based UI">
+                                <img src="https://img.icons8.com/?size=100&id=NfbyHexzVEDk&format=png&color=000000"
+                                    alt="React.js" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">React.js</span>
+                                    <span class="skill-desc">Component-Based Arch</span>
+                                </div>
+                            </div>
+
+                            <!-- Express.js -->
+                            <div class="skill-card" title="REST APIs &amp; WebSockets">
+                                <img src="https://img.icons8.com/?size=100&id=kg46nzoJrmTR&format=png&color=000000"
+                                    alt="Express.js" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Express.js</span>
+                                    <span class="skill-desc">API Development</span>
+                                </div>
+                            </div>
+
+                            <!-- Angular -->
+                            <div class="skill-card" title="DI, Services &amp; Event Streaming">
                                 <img src="https://img.icons8.com/?size=100&id=71257&format=png&color=000000"
-                                    alt="Angular JS" class="skill-logo">
+                                    alt="Angular" class="skill-logo">
                                 <div class="skill-info">
-                                    <span class="skill-name">Angular JS</span>
-                                    <span class="skill-desc">Web Development</span>
+                                    <span class="skill-name">Angular</span>
+                                    <span class="skill-desc">SPA &amp; Event Streaming</span>
                                 </div>
                             </div>
 
-                            <!-- gRPC -->
-                            <div class="skill-card" title="Cross Platform Communication">
-                                <img src="https://grpc.io/img/logos/grpc-icon-color.png" alt="gRPC" class="skill-logo">
+                            <!-- Tailwind CSS -->
+                            <div class="skill-card" title="Modern Utility-First Design">
+                                <img src="https://img.icons8.com/?size=100&id=4PiNHtUJVbLs&format=png&color=000000"
+                                    alt="Tailwind CSS" class="skill-logo">
                                 <div class="skill-info">
-                                    <span class="skill-name">gRPC</span>
-                                    <span class="skill-desc">Cross Platform Communication</span>
+                                    <span class="skill-name">Tailwind CSS</span>
+                                    <span class="skill-desc">Modern Utility-First UI</span>
                                 </div>
                             </div>
 
                         </div>
                     </div>
 
+                    <!-- Group 3: Databases -->
                     <div class="skills-group">
-                        <h4 class="skills-group-title">Tools</h4>
+                        <h4 class="skills-group-title">Databases</h4>
                         <div class="skills-grid-modern">
 
-                            <!-- Figma -->
-                            <div class="skill-card" title="Design UI/UX">
-                                <img src="https://img.icons8.com/?size=100&id=W0YEwBDDfTeu&format=png&color=000000"
-                                    alt="Figma" class="skill-logo">
+                            <!-- MS SQL Server -->
+                            <div class="skill-card" title="Relational DBMS &amp; Stored Procedures">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-original.svg"
+                                    alt="MS SQL Server" class="skill-logo">
                                 <div class="skill-info">
-                                    <span class="skill-name">Figma</span>
-                                    <span class="skill-desc">Design UI/UX</span>
+                                    <span class="skill-name">MS SQL Server</span>
+                                    <span class="skill-desc">Relational DBMS &amp; Tuning</span>
+                                </div>
+                            </div>
+
+                            <!-- PostgreSQL -->
+                            <div class="skill-card" title="Relational Database Management">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"
+                                    alt="PostgreSQL" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">PostgreSQL</span>
+                                    <span class="skill-desc">Relational SQL DBMS</span>
+                                </div>
+                            </div>
+
+                            <!-- MySQL -->
+                            <div class="skill-card" title="Relational Database Management">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
+                                    alt="MySQL" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">MySQL</span>
+                                    <span class="skill-desc">Relational SQL DBMS</span>
+                                </div>
+                            </div>
+
+                            <!-- MongoDB -->
+                            <div class="skill-card" title="NoSQL Document Database">
+                                <img src="https://img.icons8.com/?size=100&id=74402&format=png&color=000000"
+                                    alt="MongoDB" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">MongoDB</span>
+                                    <span class="skill-desc">NoSQL Document DBMS</span>
+                                </div>
+                            </div>
+
+                            <!-- Redis -->
+                            <div class="skill-card" title="In-Memory Data Store &amp; Caching">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg"
+                                    alt="Redis" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Redis</span>
+                                    <span class="skill-desc">In-Memory Caching</span>
+                                </div>
+                            </div>
+
+                            <!-- SSMS -->
+                            <div class="skill-card" title="SQL Server Management Studio">
+                                <img src="https://img.icons8.com/?size=100&id=J6KcaRLsTgpZ&format=png&color=000000"
+                                    alt="SSMS" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">SSMS</span>
+                                    <span class="skill-desc">SQL Administration</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Group 4: Cloud & DevOps -->
+                    <div class="skills-group">
+                        <h4 class="skills-group-title">Cloud &amp; DevOps</h4>
+                        <div class="skills-grid-modern">
+
+                            <!-- Microsoft Azure -->
+                            <div class="skill-card" title="App Services, Functions &amp; OpenAI">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg"
+                                    alt="Microsoft Azure" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Microsoft Azure</span>
+                                    <span class="skill-desc">App Services &amp; Functions</span>
+                                </div>
+                            </div>
+
+                            <!-- Azure DevOps -->
+                            <div class="skill-card" title="CI/CD Pipelines &amp; TFS">
+                                <img src="https://img.icons8.com/?size=100&id=VLKafOkk3sBX&format=png&color=000000"
+                                    alt="Azure DevOps" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Azure DevOps</span>
+                                    <span class="skill-desc">CI/CD Pipelines &amp; TFS</span>
+                                </div>
+                            </div>
+
+                            <!-- Power Automate -->
+                            <div class="skill-card" title="Microsoft Power Automate &amp; Teams Integration">
+                                <img src="https://img.icons8.com/fluency/96/microsoft-power-automate-2020.png"
+                                    alt="Microsoft Power Automate" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Power Automate</span>
+                                    <span class="skill-desc">Workflow Automation</span>
+                                </div>
+                            </div>
+
+                            <!-- Ansible -->
+                            <div class="skill-card" title="Infrastructure as Code">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ansible/ansible-original.svg"
+                                    alt="Ansible" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Ansible</span>
+                                    <span class="skill-desc">Infrastructure as Code</span>
                                 </div>
                             </div>
 
@@ -644,46 +812,6 @@
                                 </div>
                             </div>
 
-                            <!-- MongoDB -->
-                            <div class="skill-card" title="NoSQL DBMS">
-                                <img src="https://img.icons8.com/?size=100&id=74402&format=png&color=000000"
-                                    alt="MongoDB" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">MongoDB</span>
-                                    <span class="skill-desc">NoSQL DBMS</span>
-                                </div>
-                            </div>
-
-                            <!-- SSMS -->
-                            <div class="skill-card" title="SQL DBMS">
-                                <img src="https://img.icons8.com/?size=100&id=J6KcaRLsTgpZ&format=png&color=000000"
-                                    alt="SSMS" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">SSMS</span>
-                                    <span class="skill-desc">SQL DBMS</span>
-                                </div>
-                            </div>
-
-                            <!-- Visual Studio -->
-                            <div class="skill-card" title="Code Development">
-                                <img src="https://img.icons8.com/?size=100&id=y7WGoWNuIWac&format=png&color=000000"
-                                    alt="Visual Studio" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">Visual Studio</span>
-                                    <span class="skill-desc">Code Development</span>
-                                </div>
-                            </div>
-
-                            <!-- Azure Devops -->
-                            <div class="skill-card" title="Project Management">
-                                <img src="https://img.icons8.com/?size=100&id=VLKafOkk3sBX&format=png&color=000000"
-                                    alt="Azure Devops" class="skill-logo">
-                                <div class="skill-info">
-                                    <span class="skill-name">Azure Devops</span>
-                                    <span class="skill-desc">Project Management</span>
-                                </div>
-                            </div>
-
                             <!-- AWS -->
                             <div class="skill-card" title="Hosting &amp; Web Services">
                                 <img src="https://img.icons8.com/?size=100&id=33039&format=png&color=000000" alt="AWS"
@@ -694,8 +822,36 @@
                                 </div>
                             </div>
 
+                        </div>
+                    </div>
+
+                    <!-- Group 5: Tools -->
+                    <div class="skills-group">
+                        <h4 class="skills-group-title">Tools</h4>
+                        <div class="skills-grid-modern">
+
+                            <!-- Visual Studio -->
+                            <div class="skill-card" title="Enterprise IDE &amp; Debugging">
+                                <img src="https://img.icons8.com/?size=100&id=y7WGoWNuIWac&format=png&color=000000"
+                                    alt="Visual Studio" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Visual Studio</span>
+                                    <span class="skill-desc">Code Development</span>
+                                </div>
+                            </div>
+
+                            <!-- VS Code -->
+                            <div class="skill-card" title="Lightweight Code Editor">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg"
+                                    alt="VS Code" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">VS Code</span>
+                                    <span class="skill-desc">Full-Stack Editor</span>
+                                </div>
+                            </div>
+
                             <!-- Postman -->
-                            <div class="skill-card" title="API Testing">
+                            <div class="skill-card" title="API Testing &amp; Collections">
                                 <img src="https://cdn.iconscout.com/icon/free/png-256/free-postman-logo-icon-download-in-svg-png-gif-file-formats--technology-social-media-company-brand-vol-5-pack-logos-icons-2945092.png"
                                     alt="Postman" class="skill-logo">
                                 <div class="skill-info">
@@ -704,13 +860,33 @@
                                 </div>
                             </div>
 
-                            <!-- ChatGPT -->
-                            <div class="skill-card" title="AI Assistant">
-                                <img src="https://img.icons8.com/?size=100&id=EzmQwT9W9uy4&format=png&color=000000"
-                                    alt="ChatGPT" class="skill-logo">
+                            <!-- Swagger -->
+                            <div class="skill-card" title="OpenAPI Documentation">
+                                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swagger/swagger-original.svg"
+                                    alt="Swagger" class="skill-logo">
                                 <div class="skill-info">
-                                    <span class="skill-name">ChatGPT</span>
-                                    <span class="skill-desc">AI Assistant</span>
+                                    <span class="skill-name">Swagger</span>
+                                    <span class="skill-desc">OpenAPI Documentation</span>
+                                </div>
+                            </div>
+
+                            <!-- Figma -->
+                            <div class="skill-card" title="UI/UX Prototyping">
+                                <img src="https://img.icons8.com/?size=100&id=W0YEwBDDfTeu&format=png&color=000000"
+                                    alt="Figma" class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Figma</span>
+                                    <span class="skill-desc">Design UI/UX</span>
+                                </div>
+                            </div>
+
+                            <!-- Unity -->
+                            <div class="skill-card" title="3D Engine &amp; Experimental GUI">
+                                <img src="https://img.icons8.com/?size=100&id=39848&format=png&color=000000" alt="Unity"
+                                    class="skill-logo">
+                                <div class="skill-info">
+                                    <span class="skill-name">Unity</span>
+                                    <span class="skill-desc">3D Engine &amp; Research GUI</span>
                                 </div>
                             </div>
 
@@ -1095,8 +1271,8 @@
                                 <span class="channel-icon"><i class="fas fa-envelope"></i></span>
                                 <div class="channel-text">
                                     <span class="channel-label">Email</span>
-                                    <a href="mailto:tejasgg@gmail.com"
-                                        class="channel-value cursor-hover-link">tejasgg@gmail.com</a>
+                                    <a href="mailto:tejassgg@gmail.com"
+                                        class="channel-value cursor-hover-link">tejassgg@gmail.com</a>
                                 </div>
                             </div>
                             <div class="channel-item">
@@ -1111,7 +1287,7 @@
                                 <span class="channel-icon"><i class="fas fa-map-marker-alt"></i></span>
                                 <div class="channel-text">
                                     <span class="channel-label">Location</span>
-                                    <span class="channel-value">Washington, DC, USA</span>
+                                    <span class="channel-value">Mumbai, India</span>
                                 </div>
                             </div>
                         </div>
@@ -1258,7 +1434,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="./common.js?v=1.0.5"></script>
+    <script src="./common.js?v=1.0.7"></script>
 </body>
 
 </html>
