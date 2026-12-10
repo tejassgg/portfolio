@@ -298,6 +298,61 @@
         body.in-iframe-stage .cursor-ring {
             opacity: 0 !important;
         }
+
+        /* Desktop Specular Spotlight & 3D Tilt Cards */
+        .tilt-card {
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        .tilt-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+                    rgba(255, 94, 0, 0.14),
+                    rgba(255, 183, 0, 0.05) 35%,
+                    transparent 65%);
+            opacity: var(--spot-opacity, 0);
+            pointer-events: none;
+            z-index: 4;
+            transition: opacity 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        [data-theme="light"] .tilt-card::after {
+            background: radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+                    rgba(224, 78, 0, 0.1),
+                    rgba(217, 156, 0, 0.04) 35%,
+                    transparent 65%);
+        }
+
+        /* Velocity-Reactive Tech Marquee Edge Fade */
+        .marquee-viewport {
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+        }
+
+        /* Sparkline Path Reveal */
+        .sparkline-path {
+            stroke-dasharray: 220;
+            stroke-dashoffset: 220;
+            transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .sparkline-active .sparkline-path {
+            stroke-dashoffset: 0;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #grid-canvas {
+                display: none !important;
+            }
+
+            .sparkline-path {
+                stroke-dashoffset: 0 !important;
+            }
+        }
     </style>
 
     <!-- FontAwesome & BoxIcons -->
@@ -309,6 +364,32 @@
 
 <body
     class="bg-bg [overflow-x:clip] min-h-screen relative transition-colors duration-500 ease-out-quart [&.preview-modal-open]:overflow-hidden">
+    <!-- Interactive Architectural Grid & Data-Stream Canvas (Desktop) -->
+    <canvas id="grid-canvas" aria-hidden="true"
+        class="fixed inset-0 w-full h-full pointer-events-none z-0 max-[1040px]:hidden"></canvas>
+
+    <!-- Desktop Live System Telemetry HUD -->
+    <div id="telemetry-hud" aria-label="Live System Telemetry"
+        class="fixed top-5 right-7 z-[900] max-[1040px]:hidden flex items-center gap-3 px-3.5 py-2 rounded-full bg-glass-bg backdrop-blur-[16px] border border-glass-border shadow-nav text-[11px] font-medium tracking-[0.04em] text-secondary select-none transition-all duration-400 ease-out-quart hover:border-glass-border-hover">
+        <span class="inline-flex items-center gap-1.5 text-primary font-semibold">
+            <span class="w-[6px] h-[6px] rounded-full bg-[#22c55e] animate-live-pulse shrink-0"></span>
+            <span id="telemetry-section">01 / HOME</span>
+        </span>
+        <span class="w-px h-3 bg-border"></span>
+        <div class="flex items-center gap-2">
+            <div class="w-12 h-[3px] rounded-full bg-border overflow-hidden">
+                <div id="telemetry-progress-bar"
+                    class="h-full w-0 bg-accent-gradient rounded-full transition-[width] duration-150 ease-out"></div>
+            </div>
+            <span id="telemetry-scroll-pct" class="tabular-nums text-[10.5px] text-muted w-[30px] text-right">00%</span>
+        </div>
+        <span class="w-px h-3 bg-border"></span>
+        <span class="inline-flex items-center gap-1.5 tabular-nums text-[10.5px] text-secondary">
+            <span class="text-accent-2 font-semibold">PST</span>
+            <span id="telemetry-clock-pst">--:--:--</span>
+        </span>
+    </div>
+
     <!-- Page Intro Curtain -->
     <div id="intro-curtain"
         class="intro-curtain group fixed inset-0 z-[9500] flex items-center justify-center pointer-events-auto overflow-hidden [&.curtain-done]:invisible [&.curtain-done]:pointer-events-none"
@@ -352,7 +433,7 @@
 
     <!-- Main Outer Wrapper -->
     <div
-        class="portfolio-container grid grid-cols-[380px_minmax(0,1fr)] gap-[64px] max-w-[1440px] mx-auto pt-[72px] px-[60px] pb-0 max-[1200px]:grid-cols-[340px_minmax(0,1fr)] max-[1200px]:gap-[44px] max-[1200px]:pt-[60px] max-[1200px]:px-[40px] max-[1040px]:grid-cols-1 max-[1040px]:gap-[60px] max-[1040px]:pt-[40px] max-[1040px]:px-6">
+        class="portfolio-container relative z-[1] grid grid-cols-[380px_minmax(0,1fr)] gap-[64px] max-w-[1440px] mx-auto pt-[72px] px-[60px] pb-0 max-[1200px]:grid-cols-[340px_minmax(0,1fr)] max-[1200px]:gap-[44px] max-[1200px]:pt-[60px] max-[1200px]:px-[40px] max-[1040px]:grid-cols-1 max-[1040px]:gap-[60px] max-[1040px]:pt-[40px] max-[1040px]:px-6">
 
         <!-- Sticky Left Column: Vertical Navbar on the Left + Profile Card -->
         <div
@@ -473,6 +554,7 @@
             <section id="Home"
                 class="section hero-section reveal scroll-mt-[100px] flex flex-col gap-8 opacity-0 translate-y-[30px] transition-[opacity,transform] duration-[800ms] ease-out-quart [&.revealed]:opacity-100 [&.revealed]:translate-y-0">
                 <div class="hero-text flex flex-col gap-4">
+
                     <span class="hero-greeting text-[14px] font-medium text-accent-2 tracking-[0.05em]">Hi, I'm
                         Tejas.</span>
                     <h2
@@ -486,32 +568,219 @@
                         class="hero-lead text-[18px] max-[768px]:text-[15px] leading-[1.6] text-secondary font-normal max-w-[720px] mt-2">
                         I am a Software Engineer and IT Applications Developer II with 3+ years of
                         experience building and maintaining secure, database-driven web applications across C#/.NET
-                        Core, Node.js, and React/TypeScript—specializing in SQL Server performance tuning, DevSecOps
-                        security assessments (VAPT), workflow automation, and observability dashboards.</p>
+                        Core, Node.js, and React/TypeScript—specializing in <strong
+                            class="font-semibold text-primary">AI Integration (GenAI, LLMs, RAG, and LLMOps)</strong>,
+                        SQL Server performance tuning, DevSecOps security assessments (VAPT), workflow automation, and
+                        observability dashboards.</p>
                 </div>
 
-                <div
+                <!-- Animated Count-Up Stats + SVG Sparklines -->
+                <div id="hero-stats-grid"
                     class="stats-grid grid grid-cols-3 border-y border-border py-5 max-[768px]:grid-cols-1 max-[768px]:gap-6">
                     <div
-                        class="stat-item flex flex-col gap-2 pl-0 border-l-0 max-[768px]:pb-5 max-[768px]:border-b max-[768px]:border-border">
-                        <span
-                            class="stat-number text-[40px] font-bold bg-accent-gradient bg-clip-text text-transparent leading-none font-sans">3+</span>
+                        class="stat-item flex flex-col gap-2 pl-0 pr-5 border-l-0 max-[768px]:pr-0 max-[768px]:pb-5 max-[768px]:border-b max-[768px]:border-border">
+                        <div class="flex items-end justify-between gap-3">
+                            <span data-count-target="3" data-count-suffix="+"
+                                class="stat-number tabular-nums text-[40px] font-bold bg-accent-gradient bg-clip-text text-transparent leading-none font-sans">3+</span>
+                            <svg class="w-[74px] h-7 overflow-visible shrink-0" viewBox="0 0 80 28" fill="none"
+                                aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="sparkGrad1" x1="0" y1="0" x2="80" y2="0"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#ff5e00" stop-opacity="0.35" />
+                                        <stop offset="100%" stop-color="#ffb700" stop-opacity="1" />
+                                    </linearGradient>
+                                    <linearGradient id="sparkFill1" x1="0" y1="0" x2="0" y2="28"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#ff5e00" stop-opacity="0.22" />
+                                        <stop offset="100%" stop-color="#ff5e00" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M2 24 C16 22, 22 19, 34 15 C46 11, 56 12, 76 4 L76 28 L2 28 Z"
+                                    fill="url(#sparkFill1)" />
+                                <path class="sparkline-path" d="M2 24 C16 22, 22 19, 34 15 C46 11, 56 12, 76 4"
+                                    stroke="url(#sparkGrad1)" stroke-width="2" stroke-linecap="round" />
+                                <circle cx="76" cy="4" r="2.75" fill="#ffb700">
+                                    <animate attributeName="r" values="2.5;4;2.5" dur="2.2s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="1;0.55;1" dur="2.2s"
+                                        repeatCount="indefinite" />
+                                </circle>
+                            </svg>
+                        </div>
                         <span class="stat-label text-[12px] text-secondary uppercase tracking-[0.05em]">Years of
                             Industry Exp.</span>
                     </div>
                     <div
-                        class="stat-item flex flex-col gap-2 pl-6 border-l border-border max-[768px]:pl-0 max-[768px]:border-l-0 max-[768px]:pb-5 max-[768px]:border-b max-[768px]:border-border">
-                        <span
-                            class="stat-number text-[40px] font-bold bg-accent-gradient bg-clip-text text-transparent leading-none font-sans">10+</span>
+                        class="stat-item flex flex-col gap-2 pl-6 pr-5 border-l border-border max-[768px]:pl-0 max-[768px]:pr-0 max-[768px]:border-l-0 max-[768px]:pb-5 max-[768px]:border-b max-[768px]:border-border">
+                        <div class="flex items-end justify-between gap-3">
+                            <span data-count-target="10" data-count-suffix="+"
+                                class="stat-number tabular-nums text-[40px] font-bold bg-accent-gradient bg-clip-text text-transparent leading-none font-sans">10+</span>
+                            <svg class="w-[74px] h-7 overflow-visible shrink-0" viewBox="0 0 80 28" fill="none"
+                                aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="sparkGrad2" x1="0" y1="0" x2="80" y2="0"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#ff5e00" stop-opacity="0.35" />
+                                        <stop offset="100%" stop-color="#ffb700" stop-opacity="1" />
+                                    </linearGradient>
+                                    <linearGradient id="sparkFill2" x1="0" y1="0" x2="0" y2="28"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#ff5e00" stop-opacity="0.22" />
+                                        <stop offset="100%" stop-color="#ff5e00" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M2 23 L15 20 L26 22 L39 14 L52 16 L64 8 L76 5 L76 28 L2 28 Z"
+                                    fill="url(#sparkFill2)" />
+                                <path class="sparkline-path" d="M2 23 L15 20 L26 22 L39 14 L52 16 L64 8 L76 5"
+                                    stroke="url(#sparkGrad2)" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <circle cx="76" cy="5" r="2.75" fill="#ffb700">
+                                    <animate attributeName="r" values="2.5;4;2.5" dur="2.5s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="1;0.55;1" dur="2.5s"
+                                        repeatCount="indefinite" />
+                                </circle>
+                            </svg>
+                        </div>
                         <span class="stat-label text-[12px] text-secondary uppercase tracking-[0.05em]">Completed
                             Projects</span>
                     </div>
                     <div
                         class="stat-item flex flex-col gap-2 pl-6 border-l border-border max-[768px]:pl-0 max-[768px]:border-l-0 max-[768px]:pb-0 max-[768px]:border-b-0">
-                        <span
-                            class="stat-number text-[40px] font-bold bg-accent-gradient bg-clip-text text-transparent leading-none font-sans">22+</span>
+                        <div class="flex items-end justify-between gap-3">
+                            <span data-count-target="22" data-count-suffix="+"
+                                class="stat-number tabular-nums text-[40px] font-bold bg-accent-gradient bg-clip-text text-transparent leading-none font-sans">22+</span>
+                            <svg class="w-[74px] h-7 overflow-visible shrink-0" viewBox="0 0 80 28" fill="none"
+                                aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="sparkGrad3" x1="0" y1="0" x2="80" y2="0"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#ff5e00" stop-opacity="0.35" />
+                                        <stop offset="100%" stop-color="#ffb700" stop-opacity="1" />
+                                    </linearGradient>
+                                    <linearGradient id="sparkFill3" x1="0" y1="0" x2="0" y2="28"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#ff5e00" stop-opacity="0.22" />
+                                        <stop offset="100%" stop-color="#ff5e00" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <path
+                                    d="M2 24 C14 24, 18 14, 28 16 C38 18, 44 9, 54 11 C64 13, 68 5, 76 3 L76 28 L2 28 Z"
+                                    fill="url(#sparkFill3)" />
+                                <path class="sparkline-path"
+                                    d="M2 24 C14 24, 18 14, 28 16 C38 18, 44 9, 54 11 C64 13, 68 5, 76 3"
+                                    stroke="url(#sparkGrad3)" stroke-width="2" stroke-linecap="round" />
+                                <circle cx="76" cy="3" r="2.75" fill="#ffb700">
+                                    <animate attributeName="r" values="2.5;4;2.5" dur="1.9s" repeatCount="indefinite" />
+                                    <animate attributeName="opacity" values="1;0.55;1" dur="1.9s"
+                                        repeatCount="indefinite" />
+                                </circle>
+                            </svg>
+                        </div>
                         <span class="stat-label text-[12px] text-secondary uppercase tracking-[0.05em]">Change
                             Requests Handled</span>
+                    </div>
+                </div>
+
+                <!-- Velocity-Reactive Dual-Row Tech Stack Marquee -->
+                <div id="tech-marquee" class="flex flex-col gap-2.5 pt-1 select-none"
+                    aria-label="Technology Stack Stream">
+                    <!-- Row 1 (Drifts Left, reverses on scroll-up) -->
+                    <div class="marquee-viewport relative overflow-hidden w-full py-0.5">
+                        <div class="marquee-track flex items-center gap-2.5 w-max will-change-transform"
+                            data-marquee-dir="-1" data-marquee-speed="0.52">
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://img.icons8.com/?size=100&id=Fycm8TUhWmFU&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">C#</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://img.icons8.com/?size=100&id=1BC75jFEBED6&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">.NET Core</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/blazor/blazor-original.svg"
+                                    alt="" class="w-4 h-4 object-contain">Blazor</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-original.svg"
+                                    alt="" class="w-4 h-4 object-contain">MS SQL Server</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://img.icons8.com/?size=100&id=uJM6fQYqDaZK&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">TypeScript</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://img.icons8.com/?size=100&id=NfbyHexzVEDk&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">React.js</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://img.icons8.com/?size=100&id=MWiBjkuHeMVq&format=png&color=000000"
+                                    alt=""
+                                    class="w-4 h-4 object-contain [filter:var(--tech-chip-img-filter)]">Next.js</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://img.icons8.com/?size=100&id=hsPbhkOH4FMe&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">Node.js</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://img.icons8.com/?size=100&id=4PiNHtUJVbLs&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">Tailwind CSS</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-primary whitespace-nowrap transition-colors duration-200 hover:border-accent"><img
+                                    src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/ollama.svg" alt=""
+                                    class="w-4 h-4 object-contain [filter:var(--tech-chip-img-filter)]">Ollama</span>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 (Drifts Right, reverses on scroll-up) -->
+                    <div class="marquee-viewport relative overflow-hidden w-full py-0.5">
+                        <div class="marquee-track flex items-center gap-2.5 w-max will-change-transform"
+                            data-marquee-dir="1" data-marquee-speed="0.44">
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/huggingface-color.svg" alt=""
+                                    class="w-4 h-4 object-contain">Hugging Face</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg"
+                                    alt="" class="w-4 h-4 object-contain">Microsoft Azure</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://img.icons8.com/?size=100&id=VLKafOkk3sBX&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">Azure DevOps</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://img.icons8.com/fluency/96/microsoft-power-automate-2020.png" alt=""
+                                    class="w-4 h-4 object-contain">Power Automate</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://img.icons8.com/?size=100&id=50305&format=png&color=000000" alt=""
+                                    class="w-4 h-4 object-contain">PowerShell</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"
+                                    alt="" class="w-4 h-4 object-contain">PostgreSQL</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg"
+                                    alt="" class="w-4 h-4 object-contain">Redis</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://img.icons8.com/?size=100&id=74402&format=png&color=000000" alt=""
+                                    class="w-4 h-4 object-contain">MongoDB</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://img.icons8.com/?size=100&id=l75OEUJkPAk4&format=png&color=000000"
+                                    alt="" class="w-4 h-4 object-contain">Python</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://img.icons8.com/?size=100&id=33039&format=png&color=000000" alt=""
+                                    class="w-4 h-4 object-contain [filter:var(--tech-chip-img-filter)]">AWS</span>
+                            <span
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-[12px] font-medium text-secondary whitespace-nowrap transition-colors duration-200 hover:border-accent-2 hover:text-primary"><img
+                                    src="https://img.icons8.com/?size=100&id=20906&format=png&color=000000" alt=""
+                                    class="w-4 h-4 object-contain">Git</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -525,7 +794,7 @@
                 <div class="edu-grid grid grid-cols-2 max-[768px]:grid-cols-1 gap-6">
                     <!-- MS in CS -->
                     <div
-                        class="edu-card group relative overflow-hidden bg-surface border border-border rounded-[16px] p-[26px] flex flex-col justify-between gap-[22px] transition-all duration-400 ease-out-quart hover:border-accent hover:-translate-y-1 hover:bg-surface-hover hover:shadow-[0_14px_36px_rgba(255,94,0,0.09)] before:content-[''] before:absolute before:-top-[50px] before:-right-[50px] before:w-[160px] before:h-[160px] before:bg-[radial-gradient(circle,var(--color-accent-glow)_0%,transparent_70%)] before:opacity-45 before:pointer-events-none before:transition-[opacity,transform] before:duration-400 hover:before:opacity-100 hover:before:scale-[1.2]">
+                        class="edu-card tilt-card group relative overflow-hidden bg-surface border border-border rounded-[16px] p-[26px] flex flex-col justify-between gap-[22px] transition-all duration-400 ease-out-quart hover:border-accent hover:-translate-y-1 hover:bg-surface-hover hover:shadow-[0_14px_36px_rgba(255,94,0,0.09)] before:content-[''] before:absolute before:-top-[50px] before:-right-[50px] before:w-[160px] before:h-[160px] before:bg-[radial-gradient(circle,var(--color-accent-glow)_0%,transparent_70%)] before:opacity-45 before:pointer-events-none before:transition-[opacity,transform] before:duration-400 hover:before:opacity-100 hover:before:scale-[1.2]">
                         <div class="edu-card-top flex justify-between items-center gap-[14px] relative z-[1]">
                             <img src="./img/csu logo.png" alt="CSU Fresno"
                                 class="edu-logo w-12 h-12 object-contain shrink-0">
@@ -560,14 +829,14 @@
                                 class="edu-coursework-label text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted">Coursework</span>
                             <div class="edu-coursework flex flex-wrap gap-[6px]">
                                 <span
-                                    class="edu-course-chip text-[11px] font-medium text-secondary bg-bg border border-border py-1 px-[10px] rounded-[16px] transition-all duration-200 ease-out-quart group-hover:border-[rgba(255,94,0,0.22)] group-hover:text-primary">Advanced
-                                    Database Systems</span>
-                                <span
                                     class="edu-course-chip text-[11px] font-medium text-secondary bg-bg border border-border py-1 px-[10px] rounded-[16px] transition-all duration-200 ease-out-quart group-hover:border-[rgba(255,94,0,0.22)] group-hover:text-primary">Reinforcement
                                     Learning</span>
                                 <span
                                     class="edu-course-chip text-[11px] font-medium text-secondary bg-bg border border-border py-1 px-[10px] rounded-[16px] transition-all duration-200 ease-out-quart group-hover:border-[rgba(255,94,0,0.22)] group-hover:text-primary">Advanced
                                     Computer Security</span>
+                                <span
+                                    class="edu-course-chip text-[11px] font-medium text-secondary bg-bg border border-border py-1 px-[10px] rounded-[16px] transition-all duration-200 ease-out-quart group-hover:border-[rgba(255,94,0,0.22)] group-hover:text-primary">Advanced
+                                    Database Systems</span>
                                 <span
                                     class="edu-course-chip text-[11px] font-medium text-secondary bg-bg border border-border py-1 px-[10px] rounded-[16px] transition-all duration-200 ease-out-quart group-hover:border-[rgba(255,94,0,0.22)] group-hover:text-primary">Combinatorial
                                     Algorithms</span>
@@ -589,7 +858,7 @@
 
                     <!-- BE in CSE -->
                     <div
-                        class="edu-card group relative overflow-hidden bg-surface border border-border rounded-[16px] p-[26px] flex flex-col justify-between gap-[22px] transition-all duration-400 ease-out-quart hover:border-accent hover:-translate-y-1 hover:bg-surface-hover hover:shadow-[0_14px_36px_rgba(255,94,0,0.09)] before:content-[''] before:absolute before:-top-[50px] before:-right-[50px] before:w-[160px] before:h-[160px] before:bg-[radial-gradient(circle,var(--color-accent-glow)_0%,transparent_70%)] before:opacity-45 before:pointer-events-none before:transition-[opacity,transform] before:duration-400 hover:before:opacity-100 hover:before:scale-[1.2]">
+                        class="edu-card tilt-card group relative overflow-hidden bg-surface border border-border rounded-[16px] p-[26px] flex flex-col justify-between gap-[22px] transition-all duration-400 ease-out-quart hover:border-accent hover:-translate-y-1 hover:bg-surface-hover hover:shadow-[0_14px_36px_rgba(255,94,0,0.09)] before:content-[''] before:absolute before:-top-[50px] before:-right-[50px] before:w-[160px] before:h-[160px] before:bg-[radial-gradient(circle,var(--color-accent-glow)_0%,transparent_70%)] before:opacity-45 before:pointer-events-none before:transition-[opacity,transform] before:duration-400 hover:before:opacity-100 hover:before:scale-[1.2]">
                         <div class="edu-card-top flex justify-between items-center gap-[14px] relative z-[1]">
                             <img src="./img/ghrce logo.png" alt="GHRCE"
                                 class="edu-logo w-12 h-12 object-contain shrink-0">
@@ -674,7 +943,11 @@
                             </div>
                             <div
                                 class="header-side flex items-center gap-5 max-[768px]:w-full max-[768px]:justify-between">
-                                <span class="exp-date text-[13px] text-muted font-medium">Mar 2026 - Present</span>
+                                <div class="exp-meta flex flex-col items-end gap-0.5 max-[768px]:items-start">
+                                    <span class="exp-date text-[13px] text-muted font-medium">Mar 2026 - Present</span>
+                                    <span
+                                        class="exp-country inline-flex items-center gap-1.5 text-[12px] text-secondary font-medium">USA</span>
+                                </div>
                                 <i
                                     class="bx bx-chevron-down accordion-icon text-[24px] text-muted transition-transform duration-400 ease-out-quart group-[.active]:rotate-180 group-[.active]:text-accent"></i>
                             </div>
@@ -749,8 +1022,12 @@
                             </div>
                             <div
                                 class="header-side flex items-center gap-5 max-[768px]:w-full max-[768px]:justify-between">
-                                <span class="exp-date text-[13px] text-muted font-medium">Oct 2025 - April
-                                    2026</span>
+                                <div class="exp-meta flex flex-col items-end gap-0.5 max-[768px]:items-start">
+                                    <span class="exp-date text-[13px] text-muted font-medium">Oct 2025 - April
+                                        2026</span>
+                                    <span
+                                        class="exp-country inline-flex items-center gap-1.5 text-[12px] text-secondary font-medium">USA</span>
+                                </div>
                                 <i
                                     class="bx bx-chevron-down accordion-icon text-[24px] text-muted transition-transform duration-400 ease-out-quart group-[.active]:rotate-180 group-[.active]:text-accent"></i>
                             </div>
@@ -797,7 +1074,11 @@
                             </div>
                             <div
                                 class="header-side flex items-center gap-5 max-[768px]:w-full max-[768px]:justify-between">
-                                <span class="exp-date text-[13px] text-muted font-medium">Jan 2024 - May 2025</span>
+                                <div class="exp-meta flex flex-col items-end gap-0.5 max-[768px]:items-start">
+                                    <span class="exp-date text-[13px] text-muted font-medium">Jan 2024 - May 2025</span>
+                                    <span
+                                        class="exp-country inline-flex items-center gap-1.5 text-[12px] text-secondary font-medium">USA</span>
+                                </div>
                                 <i
                                     class="bx bx-chevron-down accordion-icon text-[24px] text-muted transition-transform duration-400 ease-out-quart group-[.active]:rotate-180 group-[.active]:text-accent"></i>
                             </div>
@@ -848,7 +1129,11 @@
                             </div>
                             <div
                                 class="header-side flex items-center gap-5 max-[768px]:w-full max-[768px]:justify-between">
-                                <span class="exp-date text-[13px] text-muted font-medium">Jul 2021 - Aug 2023</span>
+                                <div class="exp-meta flex flex-col items-end gap-0.5 max-[768px]:items-start">
+                                    <span class="exp-date text-[13px] text-muted font-medium">Jul 2021 - Aug 2023</span>
+                                    <span
+                                        class="exp-country inline-flex items-center gap-1.5 text-[12px] text-secondary font-medium">India</span>
+                                </div>
                                 <i
                                     class="bx bx-chevron-down accordion-icon text-[24px] text-muted transition-transform duration-400 ease-out-quart group-[.active]:rotate-180 group-[.active]:text-accent"></i>
                             </div>
@@ -946,8 +1231,12 @@
                             </div>
                             <div
                                 class="header-side flex items-center gap-5 max-[768px]:w-full max-[768px]:justify-between">
-                                <span class="exp-date text-[13px] text-muted font-medium">Jan 2021 - July
-                                    2021</span>
+                                <div class="exp-meta flex flex-col items-end gap-0.5 max-[768px]:items-start">
+                                    <span class="exp-date text-[13px] text-muted font-medium">Jan 2021 - July
+                                        2021</span>
+                                    <span
+                                        class="exp-country inline-flex items-center gap-1.5 text-[12px] text-secondary font-medium">India</span>
+                                </div>
                                 <i
                                     class="bx bx-chevron-down accordion-icon text-[24px] text-muted transition-transform duration-400 ease-out-quart group-[.active]:rotate-180 group-[.active]:text-accent"></i>
                             </div>
@@ -1367,8 +1656,9 @@
                                     <span
                                         class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">MongoDB</span>
                                     <span
-                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">NoSQL
-                                        Document DBMS</span>
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">VectorDB
+                                        & NoSQL
+                                        Document DBMS & VectorDB</span>
                                 </div>
                             </div>
 
@@ -1507,7 +1797,140 @@
                         </div>
                     </div>
 
-                    <!-- Group 5: Tools -->
+                    <!-- Group 5: AI & GenAI -->
+                    <div class="skills-group flex flex-col gap-4">
+                        <h4
+                            class="skills-group-title text-[14px] font-semibold uppercase tracking-[0.08em] leading-[1.2] text-secondary border-l-2 border-accent pl-3">
+                            AI &amp; GenAI</h4>
+                        <div
+                            class="skills-grid-modern grid grid-cols-3 max-[1040px]:grid-cols-2 max-[576px]:grid-cols-1 gap-4">
+
+                            <!-- Ollama -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="Local LLM Inference &amp; Serving">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/ollama.svg"
+                                    alt="Ollama"
+                                    class="skill-logo h-9 w-9 object-contain [filter:var(--tech-chip-img-filter)] transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">Ollama</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">Local
+                                        LLM Inference &amp; Serving</span>
+                                </div>
+                            </div>
+
+                            <!-- Hugging Face -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="Open-Source Models, Transformers &amp; RAG">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/huggingface-color.svg"
+                                    alt="Hugging Face"
+                                    class="skill-logo h-9 w-9 object-contain transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">Hugging
+                                        Face</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">Transformers,
+                                        Embeddings &amp; RAG</span>
+                                </div>
+                            </div>
+
+                            <!-- LangChain -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="LLM Orchestration, Agents &amp; Chains">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/langchain-color.svg"
+                                    alt="LangChain"
+                                    class="skill-logo h-9 w-9 object-contain transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">LangChain</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">LLM
+                                        Orchestration &amp; Agents</span>
+                                </div>
+                            </div>
+
+                            <!-- LlamaIndex -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="Data Indexing &amp; RAG Pipelines">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/llamaindex-color.svg"
+                                    alt="LlamaIndex"
+                                    class="skill-logo h-9 w-9 object-contain transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">LlamaIndex</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">RAG
+                                        Pipelines &amp; Data Indexing</span>
+                                </div>
+                            </div>
+
+                            <!-- Antigravity -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="Agentic AI IDE &amp; Autonomous Workflows">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/antigravity-color.svg"
+                                    alt="Antigravity"
+                                    class="skill-logo h-9 w-9 object-contain transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">Antigravity</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">Agentic
+                                        AI IDE &amp; Workflows</span>
+                                </div>
+                            </div>
+
+                            <!-- Claude Code -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="Agentic Coding &amp; Codebase Automation">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/claude-color.svg"
+                                    alt="Claude Code"
+                                    class="skill-logo h-9 w-9 object-contain transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">Claude
+                                        Code</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">Agentic
+                                        Coding Assistant</span>
+                                </div>
+                            </div>
+
+                            <!-- GitHub Copilot -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="AI Pair Programmer &amp; Code Completion">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/githubcopilot.svg"
+                                    alt="GitHub Copilot"
+                                    class="skill-logo h-9 w-9 object-contain [filter:var(--tech-chip-img-filter)] transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">GitHub
+                                        Copilot</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">AI
+                                        Pair Programming</span>
+                                </div>
+                            </div>
+
+                            <!-- Cursor -->
+                            <div class="skill-card group bg-surface border border-border py-4 px-5 rounded-[12px] flex flex-row items-center gap-4 text-left transition-all duration-200 ease-out-quart min-w-0 hover:border-accent hover:bg-surface-hover hover:-translate-y-[2px] hover:shadow-[0_6px_20px_rgba(255,94,0,0.08)]"
+                                title="AI-Native Code Editor &amp; Composer">
+                                <img src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/cursor.svg"
+                                    alt="Cursor"
+                                    class="skill-logo h-9 w-9 object-contain [filter:var(--tech-chip-img-filter)] transition-transform duration-500 ease-bounce-icon shrink-0 group-hover:scale-[1.2] group-hover:rotate-6">
+                                <div class="skill-info flex flex-col gap-1 min-w-0">
+                                    <span
+                                        class="skill-name text-[15px] font-semibold text-primary transition-all duration-200 ease-out-quart truncate">Cursor</span>
+                                    <span
+                                        class="skill-desc text-[12px] text-secondary font-normal truncate transition-all duration-200 ease-out-quart group-hover:text-primary">AI-Native
+                                        Code Editor</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 6: Tools -->
                     <div class="skills-group flex flex-col gap-4">
                         <h4
                             class="skills-group-title text-[14px] font-semibold uppercase tracking-[0.08em] leading-[1.2] text-secondary border-l-2 border-accent pl-3">
@@ -1623,7 +2046,7 @@
 
 
                     <!-- Proj 2: Team Labs (Hero Bento Cell - 4x2) -->
-                    <div class="project-card-modern cursor-hover-project has-live-preview bento-hero group/card relative h-full min-h-[490px] col-span-4 row-span-2 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-2 max-[1180px]:row-span-2 max-[1180px]:min-h-[440px] max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[330px] max-[680px]:aspect-[16/13]"
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-hero group/card relative h-full min-h-[490px] col-span-4 row-span-2 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-2 max-[1180px]:row-span-2 max-[1180px]:min-h-[440px] max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[330px] max-[680px]:aspect-[16/13]"
                         data-preview-url="https://www.team-labs.app/" data-preview-title="Team Labs"
                         data-preview-img="./img/TeamLabs.png" onclick="openProjectPreview(this)">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
@@ -1664,7 +2087,7 @@
                     </div>
 
                     <!-- Proj 1: All In One Drive (Compact Stacked Right Top - 2x1) -->
-                    <div class="project-card-modern cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         data-preview-url="https://allinonedrive.team-labs.app" data-preview-title="All In One Drive"
                         data-preview-img="./img/allineonedrive.png" onclick="openProjectPreview(this)">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
@@ -1704,8 +2127,47 @@
                         </div>
                     </div>
 
-                    <!-- Proj 3: Criminotics Website (Compact Stacked Right Bottom - 2x1) -->
-                    <div class="project-card-modern cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <!-- Proj 3: Job App Tracker (Compact Stacked Right Bottom - 2x1) -->
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                        data-preview-url="https://jobapptracker.team-labs.app/" data-preview-title="Job App Tracker"
+                        data-preview-img="./img/jobapptracker.png" onclick="openProjectPreview(this)">
+                        <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
+                            <img src="./img/jobapptracker.png" alt="Job App Tracker Dashboard"
+                                class="project-card-image w-full h-full object-cover transition-all duration-600 ease-out-quart group-hover/card:scale-[1.03]">
+                        </div>
+                        <div
+                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-3 z-[2] py-[9px] px-[14px] bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
+                            <div class="project-card-header-row flex justify-between items-center gap-3">
+                                <h4
+                                    class="project-card-title text-[15px] font-semibold tracking-[-0.02em] leading-[1.25] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
+                                    Job App Tracker</h4>
+                                <div class="project-card-links hidden">
+                                    <button type="button"
+                                        onclick="event.stopPropagation(); openProjectPreview(this.closest('.project-card-modern'));"
+                                        class="project-card-link-icon preview-trigger-btn" title="Live Preview"
+                                        aria-label="Live Preview"><i class='bx bx-show'></i></button>
+                                    <a href="https://jobapptracker.team-labs.app/" target="_blank"
+                                        onclick="event.stopPropagation();" class="project-card-link-icon"
+                                        title="Open Live Website"><i class='bx bx-link-external'></i></a>
+                                </div>
+                            </div>
+                            <p class="project-card-description hidden">A full-stack job application tracking platform to
+                                organize applications, interview stages, and follow-ups in one workspace.</p>
+                            <p class="project-card-description hidden">An executive job &amp; PhD application tracker
+                                with Table/Kanban pipelines, Gemini AI job-description parsing, ATS resume match
+                                scoring, and funnel analytics.</p>
+                            <div class="project-card-tags-row hidden">
+                                <span class="project-card-tag">Next.js</span>
+                                <span class="project-card-tag">Gemini AI</span>
+                                <span class="project-card-tag">TypeScript</span>
+                                <span class="project-card-tag">Node.js</span>
+                                <span class="project-card-tag">OAuth 2.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Proj 4: Criminotics Website (Medium Half - 3x1) -->
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-medium group/card relative h-full min-h-[235px] col-span-3 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         data-preview-url="http://criminotic.com.s3-website-us-east-1.amazonaws.com/"
                         data-preview-title="Criminotics Website" data-preview-img="./img/criminotics_website.png"
                         onclick="openProjectPreview(this)">
@@ -1714,10 +2176,10 @@
                                 class="project-card-image w-full h-full object-cover transition-all duration-600 ease-out-quart group-hover/card:scale-[1.03]">
                         </div>
                         <div
-                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-3 z-[2] py-[9px] px-[14px] bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
+                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-[14px] z-[2] py-[10px] px-4 bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
                             <div class="project-card-header-row flex justify-between items-center gap-3">
                                 <h4
-                                    class="project-card-title text-[15px] font-semibold tracking-[-0.02em] leading-[1.25] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
+                                    class="project-card-title text-[16px] font-semibold tracking-[-0.02em] leading-[1.2] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
                                     Criminotics Website</h4>
                                 <div class="project-card-links hidden">
                                     <button type="button"
@@ -1746,8 +2208,8 @@
                         </div>
                     </div>
 
-                    <!-- Proj 4: Memories App (Compact Left - 2x1) -->
-                    <div class="project-card-modern cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <!-- Proj 5: Memories App (Medium Half - 3x1) -->
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-medium group/card relative h-full min-h-[235px] col-span-3 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         data-preview-url="https://memories-mernt.netlify.app/" data-preview-title="Memories App"
                         data-preview-img="./img/memoriesmern.png" onclick="openProjectPreview(this)">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
@@ -1755,10 +2217,10 @@
                                 class="project-card-image w-full h-full object-cover transition-all duration-600 ease-out-quart group-hover/card:scale-[1.03]">
                         </div>
                         <div
-                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-3 z-[2] py-[9px] px-[14px] bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
+                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-[14px] z-[2] py-[10px] px-4 bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
                             <div class="project-card-header-row flex justify-between items-center gap-3">
                                 <h4
-                                    class="project-card-title text-[15px] font-semibold tracking-[-0.02em] leading-[1.25] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
+                                    class="project-card-title text-[16px] font-semibold tracking-[-0.02em] leading-[1.2] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
                                     Memories App</h4>
                                 <div class="project-card-links hidden">
                                     <button type="button"
@@ -1787,18 +2249,18 @@
                         </div>
                     </div>
 
-                    <!-- Proj 5: Olanthroxx E-Commerce (Wide Right - 4x1) -->
-                    <div class="project-card-modern cursor-hover-project bento-wide group/card relative h-full min-h-[235px] col-span-4 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <!-- Proj 6: Olanthroxx E-Commerce (Compact - 2x1) -->
+                    <div class="project-card-modern tilt-card cursor-hover-project bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         onclick="window.open('https://github.com/tejassgg/Olanthroxx-Ecommerce', '_blank')">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
                             <img src="./img/olanthroxx-ecom.png" alt="Olanthroxx E-Commerce"
                                 class="project-card-image w-full h-full object-cover transition-all duration-600 ease-out-quart group-hover/card:scale-[1.03]">
                         </div>
                         <div
-                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-[14px] z-[2] py-[10px] px-4 bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
+                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-3 z-[2] py-[9px] px-[14px] bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
                             <div class="project-card-header-row flex justify-between items-center gap-3">
                                 <h4
-                                    class="project-card-title text-[16px] font-semibold tracking-[-0.02em] leading-[1.2] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
+                                    class="project-card-title text-[15px] font-semibold tracking-[-0.02em] leading-[1.25] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
                                     Olanthroxx E-Commerce</h4>
                                 <div class="project-card-links hidden">
                                     <a href="https://github.com/tejassgg/Olanthroxx-Ecommerce" target="_blank"
@@ -1819,18 +2281,18 @@
                         </div>
                     </div>
 
-                    <!-- Proj 6: QueryRoom (Medium Half - 3x1) -->
-                    <div class="project-card-modern cursor-hover-project bento-medium group/card relative h-full min-h-[235px] col-span-3 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <!-- Proj 7: QueryRoom (Compact - 2x1) -->
+                    <div class="project-card-modern tilt-card cursor-hover-project bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         onclick="window.open('https://github.com/tejassgg/QueryRoom', '_blank')">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
                             <img src="./img/QueryRoom.png" alt="QueryRoom Dashboard"
                                 class="project-card-image w-full h-full object-cover transition-all duration-600 ease-out-quart group-hover/card:scale-[1.03]">
                         </div>
                         <div
-                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-[14px] z-[2] py-[10px] px-4 bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
+                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-3 z-[2] py-[9px] px-[14px] bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
                             <div class="project-card-header-row flex justify-between items-center gap-3">
                                 <h4
-                                    class="project-card-title text-[16px] font-semibold tracking-[-0.02em] leading-[1.2] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
+                                    class="project-card-title text-[15px] font-semibold tracking-[-0.02em] leading-[1.25] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
                                     QueryRoom</h4>
                                 <div class="project-card-links hidden">
                                     <a href="https://github.com/tejassgg/QueryRoom" target="_blank"
@@ -1851,18 +2313,18 @@
                         </div>
                     </div>
 
-                    <!-- Proj 7: Criminotics Android App (Medium Half - 3x1) -->
-                    <div class="project-card-modern cursor-hover-project bento-medium group/card relative h-full min-h-[235px] col-span-3 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <!-- Proj 8: Criminotics Android App (Compact - 2x1) -->
+                    <div class="project-card-modern tilt-card cursor-hover-project bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         onclick="window.open('https://drive.google.com/file/d/1DjHhm0kB8tTsQYPiNWZ0RGDW6jDK_XXV/view', '_blank')">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
                             <img src="./img/CriminoticsApp.png" alt="Criminotics Android App"
                                 class="project-card-image w-full h-full object-cover transition-all duration-600 ease-out-quart group-hover/card:scale-[1.03]">
                         </div>
                         <div
-                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-[14px] z-[2] py-[10px] px-4 bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
+                            class="project-card-glass-panel absolute bottom-0 left-0 right-0 m-3 z-[2] py-[9px] px-[14px] bg-glass-panel backdrop-blur-[8px] border-[1.5px] border-glass-panel-border rounded-[12px] transition-all duration-400 ease-out-quart flex flex-col gap-0 group-hover/card:bg-glass-panel-hover group-hover/card:backdrop-blur-[16px] group-hover/card:border-glass-border-hover group-hover/card:shadow-glass-glow">
                             <div class="project-card-header-row flex justify-between items-center gap-3">
                                 <h4
-                                    class="project-card-title text-[16px] font-semibold tracking-[-0.02em] leading-[1.2] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
+                                    class="project-card-title text-[15px] font-semibold tracking-[-0.02em] leading-[1.25] text-primary transition-all duration-200 ease-out-quart truncate group-hover/card:text-accent">
                                     Criminotics Android App</h4>
                                 <div class="project-card-links hidden">
                                     <a href="https://github.com/tejassgg/CriminoticsApp" target="_blank"
@@ -1887,7 +2349,7 @@
                     </div>
 
                     <!-- Proj 8: Todo List React (Compact Bottom Row - 2x1) -->
-                    <div class="project-card-modern cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         data-preview-url="https://main.d3brwdz2j1h1qq.amplifyapp.com/"
                         data-preview-title="Todo List React" data-preview-img="./img/TodoList.PNG"
                         onclick="openProjectPreview(this)">
@@ -1928,7 +2390,7 @@
                     </div>
 
                     <!-- Proj 9: Wilgo Chat (Compact Bottom Row - 2x1) -->
-                    <div class="project-card-modern cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         data-preview-url="https://wilgochat.web.app/" data-preview-title="Wilgo Chat"
                         data-preview-img="./img/Wilgo.PNG" onclick="openProjectPreview(this)">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
@@ -1966,8 +2428,8 @@
                         </div>
                     </div>
 
-                    <!-- Proj 10: Personal Portfolio (Compact Bottom Row - 2x1) -->
-                    <div class="project-card-modern cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-2 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
+                    <!-- Proj 11: Personal Portfolio (Compact Bottom Row - 2x1) -->
+                    <div class="project-card-modern tilt-card cursor-hover-project has-live-preview bento-compact group/card relative h-full min-h-[235px] col-span-2 row-span-1 rounded-[16px] overflow-hidden border border-border bg-surface transition-all duration-400 ease-out-quart flex flex-col justify-end group-hover/bento:opacity-10 hover:!opacity-100 hover:border-accent hover:shadow-accent-glow max-[1180px]:col-span-1 max-[1180px]:row-span-1 max-[680px]:!col-span-1 max-[680px]:!row-span-1 max-[680px]:min-h-[250px] max-[680px]:aspect-[16/11]"
                         data-preview-url="https://tejasgumgaonkar.netlify.app/" data-preview-title="Personal Portfolio"
                         data-preview-img="./img/portfolio.PNG" onclick="openProjectPreview(this)">
                         <div class="project-card-image-wrapper absolute inset-0 w-full h-full z-[1] overflow-hidden">
@@ -2022,12 +2484,14 @@
                     <div class="contact-details flex flex-col gap-10">
                         <p class="contact-lead-text text-[16px] leading-[1.6] text-secondary font-normal">Have a
                             project in mind, an opportunity to discuss, or just want to
-                            chat about C#, Blazor, or databases? Drop me a line.</p>
+                            chat about C#, Blazor, databases, or <strong class="font-semibold text-primary">AI
+                                Integration (GenAI, LLMs, RAG, and LLMOps)</strong>? Drop me
+                            a line.</p>
 
                         <div class="contact-channels flex flex-col gap-6">
                             <div class="channel-item flex gap-5 items-center">
                                 <span
-                                    class="channel-icon w-[44px] h-[44px] rounded-[8px] border border-border flex items-center justify-center text-[16px] text-accent-2"><i
+                                    class="channel-icon w-[44px] h-[44px]B rounded-[8px] border border-border flex items-center justify-center text-[16px] text-accent-2"><i
                                         class="fas fa-envelope"></i></span>
                                 <div class="channel-text flex flex-col gap-1">
                                     <span
@@ -2043,10 +2507,9 @@
                                 <div class="channel-text flex flex-col gap-1">
                                     <span
                                         class="channel-label text-[11px] font-semibold uppercase tracking-[0.05em] text-muted">Phone</span>
-                                    <a href="tel:+15593886490"
-                                        class="channel-value cursor-hover-link text-[15px] font-medium text-primary transition-all duration-200 ease-out-quart hover:text-accent">+1
-                                        (559)
-                                        388-6490</a>
+                                    <a href="tel:+919820889853"
+                                        class="channel-value cursor-hover-link text-[15px] font-medium text-primary transition-all duration-200 ease-out-quart hover:text-accent">+91
+                                        9820889853</a>
                                 </div>
                             </div>
                             <div class="channel-item flex gap-5 items-center">
@@ -2063,8 +2526,8 @@
                         </div>
                     </div>
 
-                    <form class="contact-form flex flex-col gap-[30px]" action="https://formspree.io/f/xvgqgkpb"
-                        method="POST">
+                    <form id="contact-form" class="contact-form flex flex-col gap-[30px]"
+                        action="https://formspree.io/f/xvgqgkpb" method="POST">
                         <div class="form-row grid grid-cols-2 gap-6 max-[768px]:grid-cols-1">
                             <div class="form-group relative w-full">
                                 <input type="text" id="form-name" name="name" placeholder=" " required
@@ -2093,12 +2556,16 @@
                                 class="form-label absolute left-0 -top-3 text-[12px] font-medium text-accent-2 pointer-events-none transition-all duration-200 ease-out-quart peer-placeholder-shown:text-[14px] peer-placeholder-shown:top-3 peer-placeholder-shown:text-muted peer-focus:text-[12px] peer-focus:-top-3 peer-focus:text-accent-2">Message</label>
                         </div>
 
-                        <button type="submit"
-                            class="submit-btn btn cursor-hover-link group self-start inline-flex items-center justify-center gap-2 bg-accent-gradient text-black text-[14px] font-semibold py-4 px-9 rounded-[8px] transition-all duration-200 ease-out-quart border-none hover:bg-none hover:bg-btn-hover-bg hover:text-btn-hover-text hover:-translate-y-[2px] hover:shadow-btn-hover max-[768px]:w-full">
-                            <span>Send Message</span>
-                            <i
-                                class='bx bx-send text-[16px] transition-transform duration-200 ease-out group-hover:translate-x-1'></i>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <button type="submit" id="contact-submit-btn"
+                                class="submit-btn btn cursor-hover-link group self-start inline-flex items-center justify-center gap-2 bg-accent-gradient text-black text-[14px] font-semibold py-4 px-9 rounded-[8px] transition-all duration-200 ease-out-quart border-none hover:bg-none hover:bg-btn-hover-bg hover:text-btn-hover-text hover:-translate-y-[2px] hover:shadow-btn-hover disabled:opacity-75 disabled:pointer-events-none max-[768px]:w-full">
+                                <span id="submit-btn-text">Send Message</span>
+                                <i id="submit-btn-icon"
+                                    class='bx bx-send text-[16px] transition-transform duration-200 ease-out group-hover:translate-x-1'></i>
+                            </button>
+                            <p id="form-status" role="status" aria-live="polite"
+                                class="hidden text-[13px] font-medium leading-[1.4]"></p>
+                        </div>
                     </form>
 
                 </div>
@@ -2252,7 +2719,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="./common.js?v=1.0.7"></script>
+    <script src="./common.js?v=1.1.1"></script>
 </body>
 
 </html>

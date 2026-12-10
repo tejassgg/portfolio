@@ -7,6 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollSpy();
     initFormInteractions();
     initProjectPreviewModal();
+    initLiveTelemetry();
+    initCountUpStats();
+    initTechMarquee();
+    initGridDataCanvas();
+    initCardTiltAndMagnetic();
 });
 
 /* ==========================================================================
@@ -65,6 +70,8 @@ function initCustomCursor() {
         // Link hovers
         const linkElements = document.querySelectorAll('a, button, .social-btn, .accordion-header, .nav-link, .submit-btn, .skill-card');
         linkElements.forEach(el => {
+            if (el.dataset.cursorLinkBound) return;
+            el.dataset.cursorLinkBound = 'true';
             el.addEventListener('mouseenter', () => document.body.classList.add('hovering-link'));
             el.addEventListener('mouseleave', () => document.body.classList.remove('hovering-link'));
         });
@@ -72,6 +79,8 @@ function initCustomCursor() {
         // Project hovers
         const projectCards = document.querySelectorAll('.cursor-hover-project');
         projectCards.forEach(card => {
+            if (card.dataset.cursorProjectBound) return;
+            card.dataset.cursorProjectBound = 'true';
             card.addEventListener('mouseenter', () => {
                 document.body.classList.add('hovering-project');
                 if (card.classList.contains('has-live-preview')) {
@@ -189,7 +198,7 @@ function initScrollSpy() {
 }
 
 /* ==========================================================================
-   Form Floating Label Focus Highlights
+   Form Floating Label Focus Highlights & AJAX Formspree Submission
    ========================================================================== */
 function initFormInteractions() {
     const formInputs = document.querySelectorAll('.form-input');
@@ -203,6 +212,87 @@ function initFormInteractions() {
         input.addEventListener('blur', () => {
             input.parentElement.classList.remove('focused');
         });
+    });
+
+    const contactForm = document.getElementById('contact-form');
+    const submitBtn = document.getElementById('contact-submit-btn');
+    const submitText = document.getElementById('submit-btn-text');
+    const submitIcon = document.getElementById('submit-btn-icon');
+    const statusEl = document.getElementById('form-status');
+
+    if (!contactForm || !submitBtn) return;
+
+    let resetTimerId = null;
+
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearTimeout(resetTimerId);
+
+        // Set button to "Sending..." state
+        submitBtn.disabled = true;
+        if (submitText) submitText.textContent = 'Sending...';
+        if (submitIcon) {
+            submitIcon.className = 'bx bx-loader-alt animate-spin text-[17px]';
+        }
+        if (statusEl) {
+            statusEl.className = 'hidden text-[13px] font-medium leading-[1.4]';
+            statusEl.textContent = '';
+        }
+
+        try {
+            const response = await fetch(contactForm.action, {
+                method: 'POST',
+                body: new FormData(contactForm),
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                contactForm.reset();
+                if (submitText) submitText.textContent = 'Message Sent';
+                if (submitIcon) {
+                    submitIcon.className = 'bx bx-check text-[18px]';
+                }
+                if (statusEl) {
+                    statusEl.textContent = "Thanks for reaching out! I'll get back to you soon.";
+                    statusEl.className = 'text-[13px] font-medium leading-[1.4] text-[#22c55e]';
+                }
+
+                resetTimerId = setTimeout(() => {
+                    submitBtn.disabled = false;
+                    if (submitText) submitText.textContent = 'Send Message';
+                    if (submitIcon) {
+                        submitIcon.className = 'bx bx-send text-[16px] transition-transform duration-200 ease-out group-hover:translate-x-1';
+                    }
+                }, 3500);
+            } else {
+                const data = await response.json().catch(() => null);
+                const errMsg = data && data.errors
+                    ? data.errors.map(err => err.message).join(', ')
+                    : 'Something went wrong. Please try again.';
+
+                submitBtn.disabled = false;
+                if (submitText) submitText.textContent = 'Send Message';
+                if (submitIcon) {
+                    submitIcon.className = 'bx bx-send text-[16px] transition-transform duration-200 ease-out group-hover:translate-x-1';
+                }
+                if (statusEl) {
+                    statusEl.textContent = errMsg;
+                    statusEl.className = 'text-[13px] font-medium leading-[1.4] text-[#ef4444]';
+                }
+            }
+        } catch (err) {
+            submitBtn.disabled = false;
+            if (submitText) submitText.textContent = 'Send Message';
+            if (submitIcon) {
+                submitIcon.className = 'bx bx-send text-[16px] transition-transform duration-200 ease-out group-hover:translate-x-1';
+            }
+            if (statusEl) {
+                statusEl.textContent = 'Network error. Please try again or email me directly.';
+                statusEl.className = 'text-[13px] font-medium leading-[1.4] text-[#ef4444]';
+            }
+        }
     });
 }
 
@@ -436,4 +526,484 @@ function initIntroCurtain() {
 
     // Allow clicking anywhere on the curtain to lift early
     curtains.forEach(curtain => curtain.addEventListener('click', triggerLift));
+}
+
+/* ==========================================================================
+   1. Live System Telemetry (Real-Time Clocks, Section Index & Scroll Depth)
+   ========================================================================== */
+function initLiveTelemetry() {
+    const hudClockPst = document.getElementById('telemetry-clock-pst');
+    const heroClockPst = document.getElementById('hero-clock-pst');
+    const heroClockIst = document.getElementById('hero-clock-ist');
+    const sectionLabelEl = document.getElementById('telemetry-section');
+    const scrollPctEl = document.getElementById('telemetry-scroll-pct');
+    const progressBarEl = document.getElementById('telemetry-progress-bar');
+
+    const pstFormatterWithSec = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+    });
+    const pstFormatterShort = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    });
+    const istFormatterShort = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    });
+
+    function updateClocks() {
+        const now = new Date();
+        if (hudClockPst) hudClockPst.textContent = pstFormatterWithSec.format(now);
+        if (heroClockPst) heroClockPst.textContent = pstFormatterShort.format(now);
+        if (heroClockIst) heroClockIst.textContent = istFormatterShort.format(now);
+    }
+
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    const sectionMeta = [
+        { id: 'Home', label: '01 / HOME' },
+        { id: 'Education', label: '02 / EDUCATION' },
+        { id: 'Experiences', label: '03 / EXPERIENCE' },
+        { id: 'Tools', label: '04 / SKILLS' },
+        { id: 'Projects', label: '05 / PROJECTS' },
+        { id: 'Contact', label: '06 / CONTACT' }
+    ];
+
+    function updateScrollTelemetry() {
+        const scrollTop = window.scrollY || window.pageYOffset;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, Math.round((scrollTop / maxScroll) * 100)));
+
+        if (scrollPctEl) scrollPctEl.textContent = `${String(pct).padStart(2, '0')}%`;
+        if (progressBarEl) progressBarEl.style.width = `${pct}%`;
+
+        if (sectionLabelEl) {
+            let activeLabel = sectionMeta[0].label;
+            for (const item of sectionMeta) {
+                const el = document.getElementById(item.id);
+                if (el && scrollTop >= el.offsetTop - 220) {
+                    activeLabel = item.label;
+                }
+            }
+            if (scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+                activeLabel = sectionMeta[sectionMeta.length - 1].label;
+            }
+            sectionLabelEl.textContent = activeLabel;
+        }
+    }
+
+    updateScrollTelemetry();
+    window.addEventListener('scroll', updateScrollTelemetry, { passive: true });
+    window.addEventListener('resize', updateScrollTelemetry, { passive: true });
+}
+
+/* ==========================================================================
+   2. Animated Count-Up Hero Stats & SVG Sparkline Reveal
+   ========================================================================== */
+function initCountUpStats() {
+    const statsGrid = document.getElementById('hero-stats-grid');
+    if (!statsGrid) return;
+
+    const statNumbers = statsGrid.querySelectorAll('[data-count-target]');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+        statsGrid.classList.add('sparkline-active');
+        return;
+    }
+
+    let hasAnimated = false;
+
+    const runCountUp = () => {
+        if (hasAnimated) return;
+        hasAnimated = true;
+        statsGrid.classList.add('sparkline-active');
+
+        const duration = 1250;
+        const startTime = performance.now();
+
+        function tick(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(1, elapsed / duration);
+            // Ease-out quart
+            const eased = 1 - Math.pow(1 - progress, 4);
+
+            statNumbers.forEach(el => {
+                const target = parseInt(el.dataset.countTarget, 10) || 0;
+                const suffix = el.dataset.countSuffix || '';
+                const current = Math.round(eased * target);
+                el.textContent = `${current}${suffix}`;
+            });
+
+            if (progress < 1) {
+                requestAnimationFrame(tick);
+            }
+        }
+
+        requestAnimationFrame(tick);
+    };
+
+    // Wait slightly so the count-up plays visibly as the intro curtain lifts
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const curtain = document.getElementById('intro-curtain');
+                const curtainStillCovering = curtain && !curtain.classList.contains('curtain-done');
+                const delay = curtainStillCovering ? 1350 : 120;
+                setTimeout(runCountUp, delay);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.25 });
+
+    observer.observe(statsGrid);
+}
+
+/* ==========================================================================
+   3. Velocity-Reactive Dual-Row Tech Stack Marquee
+   ========================================================================== */
+function initTechMarquee() {
+    const container = document.getElementById('tech-marquee');
+    if (!container) return;
+
+    const tracks = Array.from(container.querySelectorAll('.marquee-track'));
+    if (!tracks.length) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const trackStates = tracks.map(track => {
+        // Clone original children once so we can loop seamlessly at half-width
+        const originals = Array.from(track.children);
+        originals.forEach(node => {
+            const clone = node.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            track.appendChild(clone);
+        });
+
+        const baseDir = parseFloat(track.dataset.marqueeDir) || -1;
+        const baseSpeed = parseFloat(track.dataset.marqueeSpeed) || 0.5;
+
+        return {
+            el: track,
+            baseDir,
+            baseSpeed,
+            offset: baseDir > 0 ? -(track.scrollWidth / 2) : 0,
+            halfWidth: track.scrollWidth / 2
+        };
+    });
+
+    let isHovered = false;
+    let hoverFactor = 1;
+    let lastScrollY = window.scrollY;
+    let scrollVelocity = 0;
+
+    container.addEventListener('mouseenter', () => { isHovered = true; });
+    container.addEventListener('mouseleave', () => { isHovered = false; });
+
+    window.addEventListener('scroll', () => {
+        const currentY = window.scrollY;
+        const delta = currentY - lastScrollY;
+        lastScrollY = currentY;
+        // Clamp velocity impulse so fast wheel scrolls stay silky smooth
+        scrollVelocity = Math.max(-18, Math.min(18, scrollVelocity + delta * 0.14));
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+        trackStates.forEach(s => {
+            s.halfWidth = s.el.scrollWidth / 2;
+        });
+    }, { passive: true });
+
+    let isVisible = true;
+    const visObserver = new IntersectionObserver((entries) => {
+        isVisible = entries[0].isIntersecting;
+    }, { rootMargin: '120px' });
+    visObserver.observe(container);
+
+    function animateMarquee() {
+        if (isVisible) {
+            // Smoothly damp hover slow-down (0.12x speed on hover, 1x normally)
+            const targetHover = isHovered ? 0.12 : 1;
+            hoverFactor += (targetHover - hoverFactor) * 0.08;
+
+            // Smoothly decay scroll velocity back to 0
+            scrollVelocity *= 0.92;
+            if (Math.abs(scrollVelocity) < 0.01) scrollVelocity = 0;
+
+            trackStates.forEach(state => {
+                if (!state.halfWidth) {
+                    state.halfWidth = state.el.scrollWidth / 2;
+                    if (!state.halfWidth) return;
+                }
+
+                // Scrolling down boosts natural drift; scrolling up reverses direction
+                const velocityBoost = scrollVelocity * 0.22 * state.baseDir;
+                const step = (state.baseSpeed * state.baseDir + velocityBoost) * hoverFactor;
+                state.offset += step;
+
+                // Seamless wrap around [-halfWidth, 0]
+                if (state.offset <= -state.halfWidth) {
+                    state.offset += state.halfWidth;
+                } else if (state.offset >= 0) {
+                    state.offset -= state.halfWidth;
+                }
+
+                state.el.style.transform = `translate3d(${state.offset.toFixed(2)}px, 0, 0)`;
+            });
+        }
+        requestAnimationFrame(animateMarquee);
+    }
+
+    requestAnimationFrame(animateMarquee);
+}
+
+/* ==========================================================================
+   4. Interactive Architectural Grid & Data-Stream Canvas (Desktop)
+   ========================================================================== */
+function initGridDataCanvas() {
+    const canvas = document.getElementById('grid-canvas');
+    if (!canvas) return;
+
+    const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isTouch || prefersReducedMotion) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const GRID = 60;
+    const PACKET_COUNT = 14;
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let mouseX = -9999;
+    let mouseY = -9999;
+
+    function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => {
+        mouseX = -9999;
+        mouseY = -9999;
+    });
+
+    function createPacket() {
+        const horizontal = Math.random() > 0.45;
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        const cols = Math.max(1, Math.ceil(width / GRID));
+        const rows = Math.max(1, Math.ceil(height / GRID));
+
+        return {
+            horizontal,
+            dir,
+            lineIdx: horizontal
+                ? Math.floor(Math.random() * rows)
+                : Math.floor(Math.random() * cols),
+            pos: horizontal
+                ? Math.random() * width
+                : Math.random() * height,
+            speed: 0.7 + Math.random() * 1.15,
+            length: 48 + Math.random() * 68,
+            alpha: 0.28 + Math.random() * 0.35
+        };
+    }
+
+    const packets = Array.from({ length: PACKET_COUNT }, createPacket);
+
+    function draw() {
+        // Pause rendering on narrow screens where canvas is hidden
+        if (width <= 1040 || document.hidden) {
+            requestAnimationFrame(draw);
+            return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const themeScale = isLight ? 0.72 : 1;
+
+        // Align canvas lines with the 60px centered body architectural grid
+        const originX = (width / 2) % GRID;
+        const scrollShiftY = window.scrollY % GRID;
+        const originY = (((height / 2) - scrollShiftY) % GRID + GRID) % GRID;
+
+        // 1. Cursor-proximity grid intersection illumination
+        if (mouseX > -500 && mouseY > -500) {
+            const radius = 210;
+            const startCol = Math.floor((mouseX - radius - originX) / GRID);
+            const endCol = Math.ceil((mouseX + radius - originX) / GRID);
+            const startRow = Math.floor((mouseY - radius - originY) / GRID);
+            const endRow = Math.ceil((mouseY + radius - originY) / GRID);
+
+            for (let c = startCol; c <= endCol; c++) {
+                const gx = originX + c * GRID;
+                for (let r = startRow; r <= endRow; r++) {
+                    const gy = originY + r * GRID;
+                    const dist = Math.hypot(gx - mouseX, gy - mouseY);
+                    if (dist < radius) {
+                        const intensity = Math.pow(1 - dist / radius, 2) * 0.55 * themeScale;
+                        ctx.strokeStyle = `rgba(255, 115, 20, ${intensity.toFixed(3)})`;
+                        ctx.lineWidth = 1;
+                        const arm = 4.5;
+                        ctx.beginPath();
+                        ctx.moveTo(gx - arm, gy);
+                        ctx.lineTo(gx + arm, gy);
+                        ctx.moveTo(gx, gy - arm);
+                        ctx.lineTo(gx, gy + arm);
+                        ctx.stroke();
+
+                        ctx.fillStyle = `rgba(255, 183, 0, ${(intensity * 1.15).toFixed(3)})`;
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        // 2. Traveling data packets along grid tracks
+        packets.forEach((p, idx) => {
+            p.pos += p.speed * p.dir;
+
+            if (p.horizontal) {
+                const y = originY + p.lineIdx * GRID;
+                const headX = p.pos;
+                const tailX = p.pos - p.length * p.dir;
+
+                const grad = ctx.createLinearGradient(tailX, y, headX, y);
+                grad.addColorStop(0, 'rgba(255, 94, 0, 0)');
+                grad.addColorStop(0.7, `rgba(255, 94, 0, ${(p.alpha * 0.65 * themeScale).toFixed(3)})`);
+                grad.addColorStop(1, `rgba(255, 183, 0, ${(p.alpha * themeScale).toFixed(3)})`);
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(tailX, y);
+                ctx.lineTo(headX, y);
+                ctx.stroke();
+
+                // Luminous leading head node
+                ctx.fillStyle = `rgba(255, 183, 0, ${(p.alpha * 1.2 * themeScale).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(headX, y, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                if ((p.dir > 0 && tailX > width + 20) || (p.dir < 0 && tailX < -20)) {
+                    packets[idx] = createPacket();
+                    packets[idx].pos = packets[idx].dir > 0 ? -10 : (packets[idx].horizontal ? width + 10 : height + 10);
+                }
+            } else {
+                const x = originX + p.lineIdx * GRID;
+                const headY = p.pos;
+                const tailY = p.pos - p.length * p.dir;
+
+                const grad = ctx.createLinearGradient(x, tailY, x, headY);
+                grad.addColorStop(0, 'rgba(255, 94, 0, 0)');
+                grad.addColorStop(0.7, `rgba(255, 94, 0, ${(p.alpha * 0.65 * themeScale).toFixed(3)})`);
+                grad.addColorStop(1, `rgba(255, 183, 0, ${(p.alpha * themeScale).toFixed(3)})`);
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(x, tailY);
+                ctx.lineTo(x, headY);
+                ctx.stroke();
+
+                ctx.fillStyle = `rgba(255, 183, 0, ${(p.alpha * 1.2 * themeScale).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(x, headY, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                if ((p.dir > 0 && tailY > height + 20) || (p.dir < 0 && tailY < -20)) {
+                    packets[idx] = createPacket();
+                    packets[idx].pos = packets[idx].dir > 0 ? -10 : (packets[idx].horizontal ? width + 10 : height + 10);
+                }
+            }
+        });
+
+        requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+}
+
+/* ==========================================================================
+   5. 3D Magnetic Tilt, Specular Spotlight & Magnetic Controls (Desktop)
+   ========================================================================== */
+function initCardTiltAndMagnetic() {
+    const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isTouch || prefersReducedMotion) return;
+
+    // 3D Tilt + Specular Spotlight on Education & Project Bento Cards
+    const tiltCards = document.querySelectorAll('.tilt-card');
+    tiltCards.forEach(card => {
+        const isProject = card.classList.contains('project-card-modern');
+        const maxTilt = isProject ? 3.2 : 4.5;
+
+        card.addEventListener('mousemove', (e) => {
+            if (window.innerWidth <= 1040) return;
+            const rect = card.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            const relY = e.clientY - rect.top;
+            const px = (relX / rect.width) - 0.5;
+            const py = (relY / rect.height) - 0.5;
+
+            const rotateY = px * maxTilt * 2;
+            const rotateX = -py * maxTilt * 2;
+
+            card.style.setProperty('--spot-x', `${relX}px`);
+            card.style.setProperty('--spot-y', `${relY}px`);
+            card.style.setProperty('--spot-opacity', '1');
+            card.style.transition = 'transform 0.14s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s, box-shadow 0.3s, opacity 0.4s';
+            card.style.transform = `perspective(950px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.setProperty('--spot-opacity', '0');
+            card.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s, box-shadow 0.3s, opacity 0.4s';
+            card.style.transform = '';
+        });
+    });
+
+    // Subtle Magnetic Pull on Vertical Navbar Icons, Social Buttons & Resume CTA
+    const magneticTargets = document.querySelectorAll('.nav-island .nav-link, .social-btn, .resume-button');
+    magneticTargets.forEach(el => {
+        const strength = el.classList.contains('resume-button') ? 0.16 : 0.28;
+        const maxShift = el.classList.contains('resume-button') ? 6 : 5;
+
+        el.addEventListener('mousemove', (e) => {
+            if (window.innerWidth <= 1040) return;
+            const rect = el.getBoundingClientRect();
+            const dx = Math.max(-maxShift, Math.min(maxShift, (e.clientX - (rect.left + rect.width / 2)) * strength));
+            const dy = Math.max(-maxShift, Math.min(maxShift, (e.clientY - (rect.top + rect.height / 2)) * strength));
+            el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+        });
+
+        el.addEventListener('mouseleave', () => {
+            el.style.transform = '';
+        });
+    });
 }
