@@ -536,11 +536,22 @@
                                 class='bx bx-envelope'></i></a>
                     </div>
 
-                    <a href="./Tejas-Gumgaonkar-Resume.pdf" target="_blank"
-                        class="resume-button btn group inline-flex items-center justify-center gap-2 bg-accent-gradient text-black text-[13px] font-semibold py-[14px] px-[28px] rounded-[8px] transition-all duration-200 ease-out-quart border-none hover:bg-none hover:bg-btn-hover-bg hover:text-btn-hover-text hover:-translate-y-[2px] hover:shadow-btn-hover max-[1040px]:w-[220px] max-[1040px]:mx-auto">
-                        <span>Download CV</span>
-                        <i
-                            class='bx bx-right-arrow-alt text-[16px] transition-transform duration-200 ease-out group-hover:translate-x-1'></i>
+                    <a href="./Tejas-Gumgaonkar-Resume.pdf" target="_blank" id="resume-download-btn"
+                        class="resume-button btn group relative overflow-hidden inline-flex items-center justify-center gap-2 min-h-[46px] bg-accent-gradient text-black text-[13px] font-semibold py-[13px] px-[24px] rounded-[8px] transition-all duration-300 ease-out-quart border border-transparent hover:bg-none hover:bg-btn-hover-bg hover:text-btn-hover-text hover:-translate-y-[2px] hover:shadow-btn-hover [&.is-compiling]:bg-none [&.is-compiling]:bg-surface [&.is-compiling]:text-primary [&.is-compiling]:border-accent/60 [&.is-compiling]:shadow-[0_0_24px_var(--color-accent-glow)] [&.is-compiling]:hover:translate-y-0 [&.is-compiled]:bg-none [&.is-compiled]:bg-surface [&.is-compiled]:text-[#22c55e] [&.is-compiled]:border-[#22c55e]/60 [&.is-compiled]:shadow-[0_0_24px_rgba(34,197,94,0.18)] max-[1040px]:w-[240px] max-[1040px]:mx-auto">
+                        <span id="resume-btn-default" class="inline-flex items-center justify-center gap-2">
+                            <span>Download CV</span>
+                            <i
+                                class='bx bx-right-arrow-alt text-[16px] transition-transform duration-200 ease-out group-hover:translate-x-1'></i>
+                        </span>
+                        <span id="resume-btn-terminal"
+                            class="hidden items-center justify-center gap-1.5 font-mono text-[11.5px] font-medium tracking-[-0.01em] whitespace-nowrap">
+                            <span id="resume-term-prefix" class="text-accent font-bold">&gt;</span>
+                            <span id="resume-term-text">fetching resume.pdf...</span>
+                            <span id="resume-term-cursor"
+                                class="inline-block w-[6px] h-[13px] bg-accent-2 animate-pulse rounded-[1px]"></span>
+                        </span>
+                        <span id="resume-term-progress"
+                            class="pointer-events-none absolute bottom-0 left-0 h-[2.5px] w-0 bg-accent-gradient transition-[width,background-color] duration-500 ease-out"></span>
                     </a>
                 </div>
             </aside>
@@ -2716,7 +2727,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="./common.js?v=1.1.1"></script>
+    <script src="./common.js?v=1.1.2"></script>
 </body>
 
 </html>

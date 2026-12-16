@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTechMarquee();
     initGridDataCanvas();
     initCardTiltAndMagnetic();
+    initResumeCompileButton();
 });
 
 /* ==========================================================================
@@ -20,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initCustomCursor() {
     const cursorDot = document.getElementById('cursor-dot');
     const cursorRing = document.getElementById('cursor-ring');
-    
+
     if (!cursorDot || !cursorRing) return;
 
     // Reset styles to use translate3d
@@ -43,7 +44,7 @@ function initCustomCursor() {
     document.addEventListener('mousemove', (e) => {
         mouseX = e.clientX;
         mouseY = e.clientY;
-        
+
         // Dynamic CSS variables for body background glow
         document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
         document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
@@ -62,7 +63,7 @@ function initCustomCursor() {
 
         requestAnimationFrame(updateCursor);
     }
-    
+
     requestAnimationFrame(updateCursor);
 
     // Hover Listeners
@@ -114,19 +115,19 @@ function initCustomCursor() {
    ========================================================================== */
 function initAccordion() {
     const accordionHeaders = document.querySelectorAll('.accordion-header');
-    
+
     accordionHeaders.forEach(header => {
         const roleEl = header.querySelector('.exp-role');
         const roleText = roleEl ? roleEl.textContent.trim() : '';
         const isPermanentOpen = roleText.includes('IT Applications Developer') || roleText === 'Software Engineer';
-        
+
         if (isPermanentOpen) {
             // Force active class on load
             const item = header.parentElement;
             if (item) {
                 item.classList.add('active');
             }
-            
+
             // On click, prevent closing (always keep active)
             header.addEventListener('click', () => {
                 const item = header.parentElement;
@@ -151,7 +152,7 @@ function initAccordion() {
    ========================================================================== */
 function initScrollReveal() {
     const revealElements = document.querySelectorAll('.reveal');
-    
+
     const revealObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -202,13 +203,13 @@ function initScrollSpy() {
    ========================================================================== */
 function initFormInteractions() {
     const formInputs = document.querySelectorAll('.form-input');
-    
+
     formInputs.forEach(input => {
         // Toggle subject/border lines
         input.addEventListener('focus', () => {
             input.parentElement.classList.add('focused');
         });
-        
+
         input.addEventListener('blur', () => {
             input.parentElement.classList.remove('focused');
         });
@@ -302,9 +303,9 @@ function initFormInteractions() {
 function initThemeToggle() {
     const themeToggleBtn = document.getElementById('theme-toggle');
     if (!themeToggleBtn) return;
-    
+
     const themeIcon = themeToggleBtn.querySelector('i');
-    
+
     // Function to update the icon based on current theme
     function updateThemeIcon(theme) {
         if (!themeIcon) return;
@@ -327,7 +328,7 @@ function initThemeToggle() {
     themeToggleBtn.addEventListener('click', () => {
         const activeTheme = document.documentElement.getAttribute('data-theme');
         const newTheme = activeTheme === 'dark' ? 'light' : 'dark';
-        
+
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('portfolio-theme', newTheme);
         updateThemeIcon(newTheme);
@@ -421,7 +422,7 @@ function initProjectPreviewModal() {
         });
     }
 
-    window.openProjectPreview = function(cardEl) {
+    window.openProjectPreview = function (cardEl) {
         if (!cardEl) return;
         const url = cardEl.getAttribute('data-preview-url');
         if (!url) return;
@@ -453,7 +454,7 @@ function initProjectPreviewModal() {
         document.body.classList.remove('hovering-project', 'hovering-preview-project');
     };
 
-    window.closeProjectPreview = function() {
+    window.closeProjectPreview = function () {
         if (!modal.classList.contains('active')) return;
         clearTimeout(loadTimeoutId);
         modal.classList.remove('active');
@@ -1005,5 +1006,101 @@ function initCardTiltAndMagnetic() {
         el.addEventListener('mouseleave', () => {
             el.style.transform = '';
         });
+    });
+}
+
+/* ==========================================================================
+   6. Terminal "Compile & Download" Sequence for Download CV Button
+   ========================================================================== */
+function initResumeCompileButton() {
+    const btn = document.getElementById('resume-download-btn');
+    const defaultView = document.getElementById('resume-btn-default');
+    const terminalView = document.getElementById('resume-btn-terminal');
+    const termPrefix = document.getElementById('resume-term-prefix');
+    const termText = document.getElementById('resume-term-text');
+    const termCursor = document.getElementById('resume-term-cursor');
+    const progressBar = document.getElementById('resume-term-progress');
+
+    if (!btn || !defaultView || !terminalView || !termText || !progressBar) return;
+
+    let isRunning = false;
+
+    const triggerDownload = (href) => {
+        const tempLink = document.createElement('a');
+        tempLink.href = href;
+        tempLink.setAttribute('download', 'Tejas-Gumgaonkar-Resume.pdf');
+        tempLink.style.display = 'none';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+    };
+
+    btn.addEventListener('click', (e) => {
+        // Respect modifier clicks (open in new tab natively)
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) return;
+
+        e.preventDefault();
+        if (isRunning) return;
+        isRunning = true;
+
+        const resumeHref = btn.getAttribute('href') || './Tejas-Gumgaonkar-Resume.pdf';
+
+        // Switch button into terminal compile mode
+        btn.classList.add('is-compiling');
+        btn.classList.remove('is-compiled');
+        defaultView.classList.add('hidden');
+        terminalView.classList.remove('hidden');
+        terminalView.classList.add('inline-flex');
+        if (termPrefix) {
+            termPrefix.textContent = '>';
+            termPrefix.className = 'text-accent font-bold';
+        }
+        if (termCursor) termCursor.classList.remove('hidden');
+
+        // Step 1: Fetching
+        termText.textContent = 'fetching resume.pdf...';
+        progressBar.style.transitionDuration = '480ms';
+        progressBar.style.background = '';
+        progressBar.style.width = '0%';
+        requestAnimationFrame(() => {
+            progressBar.style.width = '34%';
+        });
+
+        // Step 2: Compiling experience
+        setTimeout(() => {
+            termText.textContent = 'compiling 3+ yrs exp...';
+            progressBar.style.width = '74%';
+        }, 520);
+
+        // Step 3: Build succeeded + start download
+        setTimeout(() => {
+            btn.classList.remove('is-compiling');
+            btn.classList.add('is-compiled');
+            termText.textContent = 'build succeeded';
+            if (termPrefix) {
+                termPrefix.textContent = '✓';
+                termPrefix.className = 'text-[#22c55e] font-bold';
+            }
+            if (termCursor) termCursor.classList.add('hidden');
+            progressBar.style.width = '100%';
+            progressBar.style.background = '#22c55e';
+
+            triggerDownload(resumeHref);
+        }, 1080);
+
+        // Step 4: Reset back to default CTA state
+        setTimeout(() => {
+            btn.classList.remove('is-compiling', 'is-compiled');
+            terminalView.classList.add('hidden');
+            terminalView.classList.remove('inline-flex');
+            defaultView.classList.remove('hidden');
+            progressBar.style.transitionDuration = '0ms';
+            progressBar.style.width = '0%';
+            progressBar.style.background = '';
+            isRunning = false;
+        }, 3100);
     });
 }
